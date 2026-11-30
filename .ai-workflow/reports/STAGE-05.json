@@ -1,0 +1,339 @@
+{
+ "stage_id": "05",
+ "status": "done",
+ "scope": "local",
+ "live_status": "not_configured",
+ "live_breakdown": [
+  "ai",
+  "figjam",
+  "christie_api"
+ ],
+ "date": "2026-11-10",
+ "environment": {
+  "url": "http://brainstormer.local/brainstormer/",
+  "db": "local (MySQL 8.4.0), migracja 0004_ai",
+  "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+  "git_head": "513488a (zmiany niezacommitowane)",
+  "browser_for_tests": "chrome-headless-shell (Playwright cache 1254), playwright-core poza repo",
+  "test_dataset": "syntetyczne: fixtures srcfix (notes.txt), projekty TEST-S05* (usunięte po testach), konta bstorm_test_*; tryb AI fixture + HTTP mock pre_http_request na https://ai.invalid/"
+ },
+ "summary": "Silnik generowania AI w trybie propozycji: adapter dostawcy (HttpProvider anthropic_messages/openai_chat, tylko https, konfiguracja wyłącznie po stronie serwera, bez wybranego dostawcy) i deterministyczny FixtureProvider (11 scenariuszy). Brak pełnej konfiguracji live = stan unconfigured (409), nigdy udawany wynik live. 4 generatory z wersjonowanymi promptami i schematami JSON (synteza wiedzy, pytania Discovery, sekcje UX i marketing z allowlistą bloków). Kontekst tylko z brief + zatwierdzonego snapshotu + materiałów z ręczną zgodą AI + żądanej sekcji, z limitem tokenów i neutralizacją. Walidacja: rozmiar, JSON, schemat, source_refs tylko z kontekstu, fakt bez źródła → hipoteza, flaga prompt injection, usuwanie URL. GenerationProposal z base_revision, evidence, wersją promptu/schematu/wejścia i trybem; akceptacja w transakcji sprawdza wersję (konflikt 409 bez nadpisania) i tworzy rewizję do przeglądu przez KnowledgeService. Joby ai_generate: idempotencja request_token, retry/backoff z Retry-After, anulowanie, checkpoint odpowiedzi i wznowienie bez ponownego wywołania, budżet dzienny; logi ai_calls tylko z metadanymi.",
+ "changed_files": [
+  "app/Brainstormer/Database/Migrations/M0004Ai.php, Migrator.php",
+  "app/Brainstormer/Ai/* (AiConfig, Provider, ProviderError, HttpProvider, FixtureProvider, Budget, SchemaValidator, Prompts, ContextBuilder, OutputValidator, OutputError, GenerationService, GenerationJobHandler, ProposalService)",
+  "app/Brainstormer/Jobs/JobQueue.php (minDelay dla Retry-After), Jobs/Worker.php (dispatch ai_generate, ogólny komunikat błędu)",
+  "app/Brainstormer/Knowledge/KnowledgeService.php (origin ai/ai_fixture), Sources/SourceService.php (setAiAllowed)",
+  "app/Brainstormer/Http/AiController.php, Http/ProjectsController.php (trasa ai, zakładka, komunikaty, zgoda AI materiału), Http/KnowledgeController.php",
+  "app/Brainstormer/Console/BstormCommand.php (wp bstorm ai status|contract)",
+  "resources/ai/prompts/*.v1.txt, resources/ai/schemas/*.v1.json",
+  "resources/views/brainstormer/ai/{index,run,proposal}.blade.php, ai/partials/config.blade.php, projects/source.blade.php, components/bstorm/status.blade.php",
+  "tests/brainstormer/ai_integration.php, http_ai.sh, ui_stage05.mjs, cleanup_test_projects.php",
+  ".ai-workflow/AI_CONTRACT.md, DATA_MODEL.md, TEST_COMMANDS.md, PROGRESS.md, reports/STAGE-05.md/.json, ui-reference/stage05/ (26 png)",
+  "public/build/** (yarn build)"
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "status": "PASS",
+   "evidence": [
+    "C1a–c: każda propozycja ma payload zgodny ze schematem, schema_version, prompt_id/version/hash, input_hash, snapshot_id, refs/evidence i mode fixture/live",
+    "Q11/Q13 HTTP i UI R2/P1: widok przebiegu i propozycji pokazuje prompt v1, schemat knowledge_synthesis.v1, hash wejścia, rewizję bazową i znacznik FIXTURE — wynik syntetyczny",
+    "K1–K4, U1: live bez konfiguracji = unconfigured (409), nigdy wynik live"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C2",
+   "status": "PASS",
+   "evidence": [
+    "E1 ×3, F1: niepoprawny JSON / schemat / za duża odpowiedź → przebieg failed, 0 propozycji",
+    "E2–E3: foreign_ref (S999 i source_id innego projektu) → element odrzucony; brak źródeł → fakt zdegradowany do hipotezy",
+    "E4, F2: instrukcja z materiału → flaga possible_injection, ostrzeżenie „Podejrzana treść”, URL usunięty, nic niewykonane; X1–X6: kontekst tylko z dozwolonych materiałów i snapshotu, za duży kontekst → 422",
+    "P1–P5, Q14–Q20, UI P2–P4: akceptacja tworzy rewizję do przeglądu (bez zatwierdzenia); po zmianie base_revision → 409 conflict, ręczna zmiana nienadpisana"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C3",
+   "status": "PASS",
+   "evidence": [
+    "J1–J3, H4: timeout ×3 → retry z backoffem, potem failed; J4, H3: 429 z Retry-After 120 s respektowany; H5: 503 retry; H6: 401 bez retry",
+    "J5–J7, Q21–Q23, UI F4: anulowanie zakolejkowanego i w trakcie wywołania (wynik odrzucony), ponowienie tego samego joba",
+    "J8–J9: crash po checkpoincie → recoverOrphans, wznowienie bez drugiego wywołania dostawcy; I1, Q9: ten sam request_token → jeden przebieg i jeden job; limit 3 aktywnych przebiegów",
+    "H8: budżet wyczerpany → brak wywołania; H6, H9, Q2: sekret nie występuje w komunikatach, logach ai_calls ani w żadnej tabeli"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G1",
+   "status": "PASS",
+   "evidence": [
+    "zmiany wyłącznie w motywie Brainstormer (app/Brainstormer, resources, tests, .ai-workflow, public/build)",
+    "HUNTER, Guesstimate, Fill Me In, Christie nietknięte; brak commit/push/deploy; brak aktywacji integracji live"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G2",
+   "status": "PASS",
+   "evidence": [
+    "A1–A7, Q25–Q30, UI V1–V3: nie-członek 404, viewer-członek tylko odczyt (POST 403), IDOR przebiegu/propozycji przez URL innego projektu 404, archiwum 409",
+    "nonce na każdym POST (Q3 403); podmieniony generator → 422 (Q31); klucz API tylko po stronie serwera, nigdy w HTML"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G3",
+   "status": "PASS",
+   "evidence": [
+    "migracja 0004_ai addytywna, idempotentna (drugi przebieg: „Zastosowane: brak”)",
+    "backup pre: backups/local-20261110-0640-pre0004.sql (586204 B, sha256 78f262e578bb1f9b…, 0600), restore 22 tabele bstorm, checksum zgodny",
+    "backup post: local-20261110-0640-post0004.sql (592724 B), restore 25 tabel zgodny; bstorm_restore_test usunięta"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G4",
+   "status": "PASS",
+   "evidence": [
+    "tylko dane syntetyczne i tryb fixture; żaden materiał (w tym PDF Vakpol) nie został wysłany do zewnętrznego modelu; HTTP testowany mockiem na https://ai.invalid/",
+    "materiały domyślnie bez zgody na AI (Q5, Z1); treść materiałów traktowana jako dane; brak ładowania URL",
+    "po testach: projekty 0, generation_runs 0, ai_calls 0, jobs 0; przełącznik bstorm_ai_mode_override usunięty"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G5",
+   "status": "PASS",
+   "evidence": [
+    "php -l (77 plików) OK, bash -n, node --check, JSON schematów, kompilacja Blade, yarn build, composer validate OK; skan sekretów bez trafień"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G6",
+   "status": "PASS",
+   "evidence": [
+    "ui_stage05 71/71: klawiatura (zlecenie, zgoda, akceptacja, anulowanie), stany empty/loading(aria-busy)/error/cancelled/stale/unconfigured/off, 9 widoków × 4 szerokości, tekst 200% @1280/@390, kontrast 5.35–14.11, błąd przy polu z aria-describedby, akcje niedostępne z aria-disabled i wyjaśnieniem",
+    "naprawiono w trakcie: overflow przy 200% @390 (break-words, dl jednokolumnowa na mobile); dyrektywa Blade przyklejona do tekstu",
+    "regresja ui_check 12, ui_stage02 84, ui_stage03 54, ui_stage04 78 PASS"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G7",
+   "status": "PASS",
+   "evidence": [
+    "braki jawne: AI live nieskonfigurowane z listą braków, FIXTURE na każdym wyniku, zastosowanie pytań Discovery i sekcji niedostępne z wyjaśnieniem (etapy 06, 09, 10), ⚠ brak evidence, ostrzeżenie o nieaktualnej bazie",
+    "kontrakt live NOT_RUN (exit 2) zaraportowany, nie udawany"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G8",
+   "status": "PASS",
+   "evidence": [
+    "STAGE-05.md/json zgodne; AI_CONTRACT.md nowy; DATA_MODEL.md, TEST_COMMANDS.md, PROGRESS.md zaktualizowane; ui-reference/stage05 (26 png)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G9",
+   "status": "PASS",
+   "evidence": [
+    "04 done przed rozpoczęciem; pełna regresja 01–04 zielona (26, 23, 55, 38, 13, 12, 84, 54, 45, 34, 78)"
+   ],
+   "reason": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "integracja etapu 05",
+   "command": "WP eval-file tests/brainstormer/ai_integration.php <scratch>/srcfix",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "54/54 PASS"
+   ]
+  },
+  {
+   "name": "HTTP etapu 05",
+   "command": "bash tests/brainstormer/http_ai.sh <konta> <scratch>/srcfix <scratch>/ha <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "32/32 PASS"
+   ]
+  },
+  {
+   "name": "UI etapu 05 (headless)",
+   "command": "node tests/brainstormer/ui_stage05.mjs <playwright-core> <chrome-headless-shell> <konta> <scratch>/srcfix <shots> <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "71/71 PASS",
+    "26 screenshotów → ui-reference/stage05"
+   ]
+  },
+  {
+   "name": "kontrakt AI live",
+   "command": "WP bstorm ai contract",
+   "exit_code": 2,
+   "mode": "live",
+   "status": "NOT_RUN",
+   "evidence": [
+    "NOT_RUN: brak konfiguracji live (BSTORM_AI_*), wymaga decyzji właściciela o dostawcy, zakresie danych i budżecie"
+   ]
+  },
+  {
+   "name": "regresja integracja 01",
+   "command": "WP eval-file tests/brainstormer/integration.php <scratch>/reports",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "26/26 PASS"
+   ]
+  },
+  {
+   "name": "regresja smoke HTTP",
+   "command": "bash tests/brainstormer/http_smoke.sh <konta> <scratch>/http",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "23/23 PASS"
+   ]
+  },
+  {
+   "name": "regresja integracja 03",
+   "command": "WP eval-file tests/brainstormer/sources_integration.php <scratch>/srcfix",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "55/55 PASS"
+   ]
+  },
+  {
+   "name": "regresja HTTP 03",
+   "command": "bash tests/brainstormer/http_sources.sh <konta> <scratch>/srcfix <scratch>/hs <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "38/38 PASS"
+   ]
+  },
+  {
+   "name": "regresja pdf_real",
+   "command": "WP eval-file tests/brainstormer/pdf_real.php <scratch>/srcfix <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "13/13 PASS"
+   ]
+  },
+  {
+   "name": "regresja ui_check",
+   "command": "node tests/brainstormer/ui_check.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "12/12 PASS"
+   ]
+  },
+  {
+   "name": "regresja ui_stage02",
+   "command": "node tests/brainstormer/ui_stage02.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "84/84 PASS"
+   ]
+  },
+  {
+   "name": "regresja ui_stage03",
+   "command": "node tests/brainstormer/ui_stage03.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "54/54 PASS"
+   ]
+  },
+  {
+   "name": "regresja integracja 04",
+   "command": "WP eval-file tests/brainstormer/knowledge_integration.php <scratch>/srcfix",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "45/45 PASS"
+   ]
+  },
+  {
+   "name": "regresja HTTP 04",
+   "command": "bash tests/brainstormer/http_knowledge.sh …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "34/34 PASS"
+   ]
+  },
+  {
+   "name": "regresja ui_stage04",
+   "command": "node tests/brainstormer/ui_stage04.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "78/78 PASS"
+   ]
+  },
+  {
+   "name": "lint i build",
+   "command": "php -l; bash -n; node --check; kompilacja Blade; yarn build; composer validate",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "OK"
+   ]
+  }
+ ],
+ "migrations": {
+  "applied": [
+   "0004_ai"
+  ],
+  "backup_evidence": "backups/local-20261110-0640-pre0004.sql (586204 B, sha256 78f262e578bb1f9b…, 0600), restore testowy zgodny (22 tabele bstorm, checksum zgodny)",
+  "restore_evidence": "backups/local-20261110-0640-post0004.sql (592724 B), restore testowy 25 tabel zgodne, bstorm_restore_test usunięta"
+ },
+ "blockers": [],
+ "risks": [
+  "AI live nieskonfigurowane: kontrakt live (wp bstorm ai contract) NOT_RUN — wymaga decyzji właściciela (dostawca/model, BSTORM_AI_DATA_SCOPE_ACK, ceny i budżet); do tego czasu żadne materiały nie trafiają do zewnętrznego modelu",
+  "Szacunek tokenów kontekstu (znaki/4) przybliżony; twardy limit odpowiedzi po stronie dostawcy (max_output_tokens)",
+  "Propozycje discovery_question i sekcji raportów tylko do odrzucenia — zastosowanie w etapach 06 i 09–10",
+  "Worker przez WP-CLI; harmonogram produkcyjny (cron/systemd) do ustalenia przy wdrożeniu",
+  "http_sources.sh (etap 03) nie sprząta danych TEST-S03H — usunięte ręcznie po regresji",
+  "composer.json/lock i public/build do commitu po stronie użytkownika"
+ ],
+ "resume": {
+  "next_step": "Etap 06: Discovery Studio — propozycje discovery_question stosować jako pytania po akceptacji z kontrolą wersji (ProposalService).",
+  "checkpoint": ".ai-workflow/reports/STAGE-05.json"
+ },
+ "runtime": {
+  "model_requested": null,
+  "model_resolved": "claude-opus-5-5",
+  "effort_requested": null,
+  "effort_resolved": null
+ },
+ "deployed": false
+}

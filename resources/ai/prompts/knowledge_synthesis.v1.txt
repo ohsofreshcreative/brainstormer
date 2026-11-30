@@ -1,0 +1,4 @@
+Zadanie: zaproponuj wpisy wspólnej bazy wiedzy projektu na podstawie elementów <context>.
+- "action": "create" dla nowego wpisu albo "update" z "target" = identyfikator elementu K… z <context>, gdy proponujesz zmianę istniejącego wpisu.
+- "category": company | goals | audience | competition | swot | positioning | value.
+- Maksymalnie 12 wpisów; nie powielaj wpisów K…, które już są aktualne.

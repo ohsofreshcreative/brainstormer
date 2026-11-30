@@ -1,0 +1,301 @@
+{
+ "stage_id": "10",
+ "status": "done",
+ "scope": "local",
+ "live_status": "not_verified",
+ "live_breakdown": [
+  "ai",
+  "figjam",
+  "ads_integration"
+ ],
+ "date": "2026-11-10",
+ "environment": {
+  "url": "http://brainstormer.local/brainstormer/",
+  "db": "local (MySQL 8.4.0), bez nowej migracji (0008 wystarcza)",
+  "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+  "git_head": "513488a (zmiany niezacommitowane)",
+  "browser_for_tests": "chrome-headless-shell (Playwright cache 1254), playwright-core poza repo",
+  "test_dataset": "syntetyczne: projekty TEST-S10* (usunięte po testach), konta bstorm_test_*; AI wyłącznie FIXTURE"
+ },
+ "summary": "Generator Marketing Strategy: raport marketingowy niezależny od UX z tego samego snapshotu wspólnej wiedzy, szablon marketing@1 (12 sekcji wg REFERENCE_MAPPING), ten sam silnik dokumentów i schemat bstorm.page_block.v1 (uogólnienie DocumentService/DraftService/StrategyController/widoków na typ dokumentu, bez migracji). Nowe bloki kpi/budget/funnel/campaign/channel z regułami serwera: baseline tylko z faktem goals (brak = null, nie 0), wartość rzeczywista tylko ręcznie ze źródłem, budżet z walutą/okresem/założeniami jako prognoza. Rozróżnienie „Baza wiedzy” vs „Propozycja strategii (moduł)”. Generator marketing_strategy v1 (całość/sekcja, podgląd, akceptacja, konflikt chroni ręczne poprawki), stale marketing_section. Brak połączeń z systemami reklamowymi.",
+ "changed_files": [
+  "app/Brainstormer/Strategy/Blocks.php",
+  "app/Brainstormer/Strategy/DocumentService.php",
+  "app/Brainstormer/Strategy/DraftService.php",
+  "app/Brainstormer/Strategy/SectionForm.php",
+  "app/Brainstormer/Strategy/Template.php",
+  "app/Brainstormer/Http/StrategyController.php",
+  "app/Brainstormer/Http/ProjectsController.php",
+  "app/Brainstormer/Http/Router.php",
+  "app/Brainstormer/Support/Navigation.php",
+  "app/Brainstormer/Ai/Prompts.php",
+  "app/Brainstormer/Ai/OutputValidator.php",
+  "app/Brainstormer/Ai/FixtureProvider.php",
+  "app/Brainstormer/Ai/SchemaValidator.php",
+  "resources/strategy/templates/marketing.v1.json (nowy)",
+  "resources/strategy/schemas/page_block.v1.json (rozszerzenie addytywne)",
+  "resources/ai/prompts/marketing_strategy.v1.txt (nowy)",
+  "resources/ai/schemas/marketing_strategy.v1.json (nowy)",
+  "resources/views/brainstormer/strategy/*.blade.php",
+  "resources/views/brainstormer/strategy/partials/block.blade.php",
+  "tests/brainstormer/marketing_integration.php (nowy)",
+  "tests/brainstormer/marketing_fixture.php (nowy)",
+  "tests/brainstormer/http_marketing.sh (nowy)",
+  "tests/brainstormer/ui_stage10.mjs (nowy)",
+  ".ai-workflow/MARKETING_TEMPLATE.md (nowy)",
+  ".ai-workflow/AI_CONTRACT.md",
+  ".ai-workflow/DATA_MODEL.md",
+  ".ai-workflow/UX_TEMPLATE.md",
+  ".ai-workflow/TEST_COMMANDS.md",
+  ".ai-workflow/PROGRESS.md",
+  ".ai-workflow/reports/STAGE-10.md",
+  "public/build/** (yarn build)"
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "status": "PASS",
+   "evidence": [
+    "Marketing bez UX (integracja M1, HTTP H2/H5, UI M2–M3)",
+    "Wspólne fakty z tego samego snapshotu: ta sama rewizja faktu w zależnościach UX i marketingu (C1), baseline z faktem (C2)",
+    "Zmiana wiedzy → stale w obu raportach bez zmiany treści (C4)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C2",
+   "status": "PASS",
+   "evidence": [
+    "Kanały, lejek, kampanie, KPI i budżety jako propozycje z założeniami (G3–G5, UI M9–M11)",
+    "Edycja w formularzu (K4, B3, H17); brak założeń → 422 (B2, B5)",
+    "Budżet z walutą, okresem i jednostkami (G3, B1, B3, H11, H18–H20)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C3",
+   "status": "PASS",
+   "evidence": [
+    "Brak baseline = brak danych, nie 0 (M2, G2, H6, UI M4)",
+    "Ręczny baseline bez faktu → 422 (K2, H16); wynik od AI usunięty (G2)",
+    "Wartość rzeczywista tylko ze źródłem pomiaru (K1, K4, H15, H17)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G1",
+   "status": "PASS",
+   "evidence": [
+    "Zmiany tylko w motywie Brainstormer; bez commitów, pushu, deployu i aktywacji integracji; HUNTER/Guesstimate/Fill Me In/Christie/źródła referencji nietknięte"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G2",
+   "status": "PASS",
+   "evidence": [
+    "CSRF H3; viewer 403 (M3, I4, H9), w UI tylko odczyt (H21, V1)",
+    "IDOR i typ w adresie → 404 (H7, H23, I1–I2); bez dostępu → 403/404 (H24)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G3",
+   "status": "PASS",
+   "evidence": [
+    "Bez migracji (kolumny generyczne od 0003/0008) — backup/restore nie wymagany",
+    "Zapisy w transakcji z FOR UPDATE i lock_version (jak 09)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G4",
+   "status": "PASS",
+   "evidence": [
+    "Źródła tylko z projektu i snapshotu (I2–I3); injection oflagowany, URL usunięty (I5)",
+    "0 połączeń HTTP w teście, brak wywołań HTTP/API reklamowych w kodzie (X1–X2)",
+    "Dane syntetyczne"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G5",
+   "status": "PASS",
+   "evidence": [
+    "php -l, yarn build",
+    "Testy etapu 36 + 24 + 57; regresja 09: 41 + 28 + 51",
+    "Pełna regresja 01–10: 32 zestawów, wszystkie exit 0"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G6",
+   "status": "PASS",
+   "evidence": [
+    "ui_stage10 57/57: klawiatura, alert z odnośnikiem do bloku, stany, 4 szerokości, 200%, kontrast, viewer; screenshoty ui-reference/stage10"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G7",
+   "status": "PASS",
+   "evidence": [
+    "Statusy przebiegu z bazy, tryb FIXTURE jawny, wynik decyzji role=status, podstawa/pewność i baza vs propozycja przy każdym bloku"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G8",
+   "status": "PASS",
+   "evidence": [
+    "STAGE-10.md i .json zgodne; MARKETING_TEMPLATE.md; AI_CONTRACT, DATA_MODEL, UX_TEMPLATE, TEST_COMMANDS, PROGRESS"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G9",
+   "status": "PASS",
+   "evidence": [
+    "Etapy 05, 08, 09 done; blocker live 07 nie dotyczy 10; żadna integracja nie aktywowana"
+   ],
+   "reason": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "integracja etapu 10 (Marketing Strategy)",
+   "command": "WP eval-file tests/brainstormer/marketing_integration.php",
+   "exit_code": 0,
+   "mode": "fixture",
+   "status": "PASS",
+   "evidence": [
+    "36/36 PASS"
+   ]
+  },
+  {
+   "name": "HTTP etapu 10",
+   "command": "bash tests/brainstormer/http_marketing.sh <konta> <scratch>/h10 <wrapper WP-CLI>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "WYNIK: PASS=24 FAIL=0"
+   ]
+  },
+  {
+   "name": "UI etapu 10 (headless)",
+   "command": "node tests/brainstormer/ui_stage10.mjs <playwright-core> <chrome-headless-shell> <konta> .ai-workflow/ui-reference/stage10 <wrapper> <workdir>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "57/57 PASS",
+    "9 screenshotów"
+   ]
+  },
+  {
+   "name": "regresja etapu 09",
+   "command": "strategy_ux_integration.php, http_strategy_ux.sh, ui_stage09.mjs",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "41/41, 28/28, 51/51"
+   ]
+  },
+  {
+   "name": "build",
+   "command": "yarn build",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "Vite build OK"
+   ]
+  },
+  {
+   "name": "regresja 01–10",
+   "command": "bash <scratch>/regress.sh",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "lint exit=0",
+    "integration exit=0",
+    "http_smoke exit=0",
+    "sources_integration exit=0",
+    "http_sources exit=0",
+    "pdf_real exit=0",
+    "knowledge_integration exit=0",
+    "http_knowledge exit=0",
+    "ai_integration exit=0",
+    "http_ai exit=0",
+    "discovery_integration exit=0",
+    "http_discovery exit=0",
+    "ui_check exit=0",
+    "ui_stage02 exit=0",
+    "ui_stage03 exit=0",
+    "ui_stage04 exit=0",
+    "ui_stage05 exit=0",
+    "ui_stage06 exit=0",
+    "figjam_integration exit=0",
+    "figjam_connector exit=0",
+    "figjam_contract exit=0",
+    "http_figjam exit=0",
+    "ui_stage07 exit=0",
+    "synthesis_integration exit=0",
+    "http_synthesis exit=0",
+    "ui_stage08 exit=0",
+    "strategy_ux_integration exit=0",
+    "http_strategy_ux exit=0",
+    "ui_stage09 exit=0",
+    "marketing_integration exit=0",
+    "http_marketing exit=0",
+    "ui_stage10 exit=0"
+   ]
+  }
+ ],
+ "migrations": {
+  "applied": [],
+  "backup_evidence": "nie dotyczy — brak zmian schematu bazy",
+  "restore_evidence": "nie dotyczy"
+ },
+ "blockers": [
+  {
+   "scope": "ai_live",
+   "reason": "AI live nieskonfigurowane; generowanie zweryfikowane wyłącznie w FIXTURE. Nie blokuje etapu 10.",
+   "required_action": "Operator: konfiguracja dostępu, zakresu danych i budżetu (AI_CONTRACT §2), potem WP bstorm ai contract"
+  },
+  {
+   "scope": "ads_integration",
+   "reason": "Wyniki kampanii nie są pobierane z systemów reklamowych — brak uzgodnionej integracji (zgodnie z zakresem).",
+   "required_action": "Decyzja właściciela i osobny etap integracji; do tego czasu wyniki ręcznie ze źródłem"
+  },
+  {
+   "scope": "figjam_live",
+   "reason": "Przeniesione z etapu 07; nie dotyczy etapu 10.",
+   "required_action": "Jak w STAGE-07/08"
+  }
+ ],
+ "risks": [
+  "Limit odpowiedzi live: 12 sekcji z KPI/budżetem może przekroczyć max_output_tokens=2000 — generować sekcjami lub podnieść limit.",
+  "Formularz liniowy z separatorem | (KPI, scenariusze) podatny na pomyłki — pola strukturalne w edytorze etapu 11; błędy wykrywane (422).",
+  "Serwer sprawdza kategorię faktu baseline, nie zgodność liczby z treścią faktu — wymagany przegląd człowieka (odwołanie widoczne).",
+  "Ręczny baseline tylko przy istniejącym odwołaniu do faktu; zarządzanie źródłami w etapie 11.",
+  "Kanoniczny hash sekcji: propozycje sprzed zmiany mogą dać fałszywy conflict (wyłącznie dane testowe)."
+ ],
+ "fixed_during_stage": [
+  "Utrata słów przed „ą” w formularzu poprawki (preg_split /\\R/ bez /u dzielił na bajcie 0x85) — usterka z etapu 09; test regresji B4.",
+  "Hash sekcji zależny od kolejności kluczy (AI vs formularz) — kanoniczny hash.",
+  "Poziomy scroll przy 200% @1280 w polach kampanii/kanału — układ pionowy."
+ ],
+ "resume": {
+  "next_step": "Etap 11 — Edytor plansz, autosave i historia (wejście: dokumenty ux i marketing w bstorm.page_block.v1)",
+  "checkpoint": ".ai-workflow/reports/STAGE-10.json"
+ },
+ "runtime": {
+  "ai_mode": "fixture",
+  "external_calls": 0
+ },
+ "deployed": false
+}

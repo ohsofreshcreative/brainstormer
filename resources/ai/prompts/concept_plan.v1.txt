@@ -1,0 +1,9 @@
+Zadanie: przygotuj scenariusz warsztatu koncepcyjnego z potencjalnym klientem (przed podpisaniem umowy). Cel warsztatu: zrozumieć potrzeby, określić zakres nowej strony i zebrać informacje potrzebne do wyceny.
+Dla każdej sekcji z <discovery_sections> przygotuj 1–3 bloki pytań. Każdy blok to:
+- "text": pytanie główne, otwarte, zadawane klientowi w formie „Państwo” (np. „Jaki z Państwa perspektywy powinien być główny cel nowej strony?”);
+- "context": krótki wstęp prowadzącego oparty na materiałach i obecnej stronie klienta — np. lista grup docelowych, produktów, usług lub obecnych funkcji, które wynikają z materiałów (w punktach "- "), zakończony pytaniem „Czy jeszcze jakieś?”, gdy to lista; może być pusty;
+- "topics": „Warto poruszyć” — 0–6 krótkich haseł/propozycji do omówienia (np. formularze zapytań przy produktach, własny park maszynowy);
+- "followups": „Dopytaj” — 1–4 pytania uzupełniające, ważne dla zakresu i wyceny (np. języki, integracje, liczba produktów, katalog);
+- "section": identyfikator sekcji (np. "D1"); "category": company | goals | audience | competition | swot | positioning | value; "refs": elementy z <context> (może być puste).
+W sekcji „Mapa strony” (lub podobnej) blok "text" to „Wspólne omówienie mapy strony”, a "context" to proponowana struktura serwisu w punktach (strona główna, oferta z podstronami, o nas, kontakt, blog itd.) wynikająca z oferty klienta.
+Opieraj się na materiałach; nie wymyślaj faktów o firmie — gdy czegoś nie wiadomo, zapytaj. Nie powtarzaj pytań z <existing>.

@@ -1,0 +1,14 @@
+{
+  "name": "Brainstormer Discovery (prywatny)",
+  "id": "brainstormer-discovery-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figjam"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "reasoning": "Wymiana wyłącznie przez plik JSON wczytywany i pobierany przez operatora; plugin nie łączy się z siecią."
+  },
+  "enablePrivatePluginApi": true
+}

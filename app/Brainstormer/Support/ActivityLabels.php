@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Brainstormer\Support;
+
+class ActivityLabels
+{
+	public static function label(string $action): string
+	{
+		return [
+			'project.create' => 'Utworzono projekt',
+			'project.update' => 'Zmieniono dane projektu',
+			'project.archive' => 'Zarchiwizowano projekt',
+			'project.restore' => 'Przywrócono projekt',
+			'member.add' => 'Dodano członka',
+			'member.role' => 'Zmieniono rolę członka',
+			'member.remove' => 'Usunięto członka',
+			'note.create' => 'Dodano notatkę',
+			'note.update' => 'Zmieniono notatkę',
+			'note.delete' => 'Usunięto notatkę',
+			'source.upload' => 'Przesłano materiał',
+			'source.parsed' => 'Odczytano tekst materiału',
+			'source.reparse' => 'Ponowiono odczyt materiału',
+			'source.delete' => 'Usunięto materiał',
+			'source.download' => 'Pobrano materiał',
+			'figjam.export' => 'Przygotowano plik eksportu do FigJam',
+			'figjam.export_download' => 'Pobrano plik eksportu do FigJam',
+			'figjam.import_preview' => 'Wczytano podgląd importu z FigJam',
+			'figjam.import_rejected' => 'Odrzucono plik importu z FigJam',
+			'figjam.import_apply' => 'Zastosowano import z FigJam',
+			'synthesis.build' => 'Utworzono syntezę Discovery',
+			'strategy.create' => 'Utworzono raport UX Strategy',
+			'strategy.section_save' => 'Poprawiono sekcję raportu UX',
+			'strategy.accept' => 'Zastosowano propozycje AI w raporcie UX',
+			'strategy.conflict' => 'Konflikt propozycji raportu UX (sekcja zmieniona)',
+			'strategy.reject' => 'Odrzucono propozycję raportu UX',
+			'strategy.stale_ack' => 'Przejrzano zmiany wiedzy w raporcie UX',
+			'synthesis.edit' => 'Edytowano propozycję syntezy',
+			'synthesis.accept' => 'Zaakceptowano propozycję syntezy',
+			'synthesis.reject' => 'Odrzucono propozycję syntezy',
+			'synthesis.conflict' => 'Konflikt wersji propozycji syntezy',
+			'synthesis.rebase' => 'Odświeżono propozycję syntezy względem bieżącej rewizji',
+			'synthesis.batch_accept' => 'Zbiorcza akceptacja propozycji syntezy',
+			'synthesis.batch_reject' => 'Zbiorcze odrzucenie propozycji syntezy',
+			'synthesis.strategy_snapshot' => 'Utworzono snapshot wiedzy do strategii',
+			'discovery.session_create' => 'Utworzono sesję Discovery',
+			'discovery.session_update' => 'Zmieniono dane sesji Discovery',
+			'discovery.session_delete' => 'Usunięto sesję Discovery',
+			'discovery.session_duplicate' => 'Zduplikowano sesję Discovery',
+			'discovery.session_complete' => 'Zakończono warsztat Discovery',
+			'discovery.session_reopen' => 'Wznowiono warsztat Discovery',
+			'discovery.set_approve' => 'Zatwierdzono zestaw pytań Discovery',
+			'discovery.question_add' => 'Dodano pytanie Discovery',
+			'discovery.question_update' => 'Zmieniono pytanie Discovery',
+			'discovery.question_delete' => 'Usunięto pytanie Discovery',
+			'discovery.question_restore' => 'Przywrócono pytanie Discovery',
+			'discovery.question_move' => 'Zmieniono kolejność pytań Discovery',
+			'discovery.question_select' => 'Zmieniono zestaw pytań Discovery',
+			'discovery.section_add' => 'Dodano sekcję Discovery',
+			'discovery.section_rename' => 'Zmieniono nazwę sekcji Discovery',
+			'discovery.section_move' => 'Zmieniono kolejność sekcji Discovery',
+			'discovery.section_delete' => 'Usunięto sekcję Discovery',
+			'discovery.answer_save' => 'Zapisano odpowiedź Discovery',
+			'discovery.export_create' => 'Przygotowano eksport Discovery',
+			'discovery.export_download' => 'Pobrano eksport Discovery',
+		][$action] ?? $action;
+	}
+}

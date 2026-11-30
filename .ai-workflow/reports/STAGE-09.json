@@ -1,0 +1,277 @@
+{
+ "stage_id": "09",
+ "status": "done",
+ "scope": "local",
+ "live_status": "not_verified",
+ "live_breakdown": [
+  "ai",
+  "figjam",
+  "christie_api"
+ ],
+ "date": "2026-11-10",
+ "environment": {
+  "url": "http://brainstormer.local/brainstormer/",
+  "db": "local (MySQL 8.4.0), migracja 0008_strategy",
+  "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+  "git_head": "513488a (zmiany niezacommitowane)",
+  "browser_for_tests": "chrome-headless-shell (Playwright cache 1254), playwright-core poza repo",
+  "test_dataset": "syntetyczne: projekty TEST-S09* (usunięte po testach), konta bstorm_test_*; AI wyłącznie FIXTURE"
+ },
+ "summary": "Generator UX Strategy: niezależny od marketingu raport UX ze snapshotu wiedzy, szablon ux@1 (9 sekcji), dokument w schemacie bstorm.page_block.v1 (okładka → sekcje → plansze → kontrolowane bloki, bez HTML/SVG z AI). Generowanie całości lub sekcji przez silnik 05 (ux_strategy v1) jako propozycje z podglądem, diffem i akceptacją (jedna rewizja, kontrola hasha sekcji → conflict). Ręczna poprawka sekcji z lock_version, niemutowalna historia z SHA-256, zależności wpis → sekcja i stale tylko zależnych sekcji. Podstawa i pewność liczone na serwerze, braki i założenia jawne, persona z hipotez = proto-persona, rekomendacje z uzasadnieniem, priorytetem i pomiarem.",
+ "changed_files": [
+  "app/Brainstormer/Database/Migrations/M0008Strategy.php (nowy)",
+  "app/Brainstormer/Database/Migrator.php",
+  "app/Brainstormer/Strategy/Template.php (nowy)",
+  "app/Brainstormer/Strategy/Blocks.php (nowy)",
+  "app/Brainstormer/Strategy/DocumentSchema.php (nowy)",
+  "app/Brainstormer/Strategy/DocumentService.php (nowy)",
+  "app/Brainstormer/Strategy/SectionForm.php (nowy)",
+  "app/Brainstormer/Strategy/DraftService.php (nowy)",
+  "app/Brainstormer/Http/StrategyController.php (nowy)",
+  "app/Brainstormer/Http/ProjectsController.php",
+  "app/Brainstormer/Http/Router.php",
+  "app/Brainstormer/Http/AiController.php",
+  "app/Brainstormer/Ai/Prompts.php",
+  "app/Brainstormer/Ai/ContextBuilder.php",
+  "app/Brainstormer/Ai/GenerationService.php",
+  "app/Brainstormer/Ai/OutputValidator.php",
+  "app/Brainstormer/Ai/FixtureProvider.php",
+  "app/Brainstormer/Support/Navigation.php",
+  "app/Brainstormer/Support/ActivityLabels.php",
+  "resources/strategy/templates/ux.v1.json (nowy)",
+  "resources/strategy/schemas/page_block.v1.json (nowy)",
+  "resources/ai/prompts/ux_strategy.v1.txt (nowy)",
+  "resources/ai/schemas/ux_strategy.v1.json (nowy)",
+  "resources/views/brainstormer/strategy/{picker,index,document,run,edit,history,revision}.blade.php (nowe)",
+  "resources/views/brainstormer/strategy/partials/{section,block}.blade.php (nowe)",
+  "tests/brainstormer/strategy_ux_integration.php (nowy)",
+  "tests/brainstormer/strategy_fixture.php (nowy)",
+  "tests/brainstormer/http_strategy_ux.sh (nowy)",
+  "tests/brainstormer/form_post.py (nowy)",
+  "tests/brainstormer/ui_stage09.mjs (nowy)",
+  "tests/brainstormer/cleanup_test_projects.php",
+  ".ai-workflow/UX_TEMPLATE.md (nowy)",
+  ".ai-workflow/AI_CONTRACT.md",
+  ".ai-workflow/DATA_MODEL.md",
+  ".ai-workflow/TEST_COMMANDS.md",
+  ".ai-workflow/PROGRESS.md",
+  ".ai-workflow/reports/STAGE-09.md",
+  ".ai-workflow/reports/STAGE-09.json",
+  ".ai-workflow/ui-reference/stage09/*.png (15)",
+  "public/build/** (yarn build)"
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "status": "PASS",
+   "evidence": [
+    "Raport UX tworzony samodzielnie, bez raportu marketingowego (integracja D1, D5; HTTP U1; UI U1)",
+    "9 sekcji szablonu ux@1 w kolejności, schemat bstorm.page_block.v1 zgodny (D1, X2)",
+    "Źródła: tabela snapshotu (D3), odwołania bloków (G5), zależności wpis → sekcja (S1, I5)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C2",
+   "status": "PASS",
+   "evidence": [
+    "Całość i sekcja jako propozycje w jednym schemacie (G1, R4)",
+    "Akceptacja = nowa rewizja, propozycja nie nadpisuje (G6, A1–A3); podwójne kliknięcie = already (A2, U13, UI U7)",
+    "Ręczna poprawka z lock_version, 409 z porównaniem (R1–R2, U16–U17, UI U11–U12); konflikt base_revision (R6); odrzucenie (R5); zakładka AI nie stosuje sekcji (A4)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C3",
+   "status": "PASS",
+   "evidence": [
+    "Zmiana wiedzy → stale dokładnie zależnych sekcji, treść bez zmian (S2–S3); zamknięcie po akceptacji z nowszego snapshotu i po przeglądzie (R7–R8)",
+    "Mała/niepełna wiedza widoczna jako braki i założenia (D4, G5)",
+    "Persona z hipotez → proto-persona, ręcznie 422 (G3, R3, U18, UI U5, U13); blok bez źródeł = założenie (G4, U18b)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G1",
+   "status": "PASS",
+   "evidence": [
+    "Zmiany wyłącznie w motywie Brainstormer (app/Brainstormer, resources, tests/brainstormer, .ai-workflow, public/build); bez commitów, pushu, deployu; HUNTER, Guesstimate, Fill Me In, Christie i źródła referencji nietknięte"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G2",
+   "status": "PASS",
+   "evidence": [
+    "POST + nonce (U2 → 403); viewer 403 w serwisach i HTTP (D6, X3, U8, U12), UI tylko odczyt (U7, U19, V1–V2); IDOR → 404 (I1–I2, I6, U23–U24); bez dostępu → 403 (U25)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G3",
+   "status": "PASS",
+   "evidence": [
+    "Migracja 0008_strategy addytywna, drugi przebieg pominięty; backup/restore przed i po zgodne; zapisy w transakcji z FOR UPDATE"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G4",
+   "status": "PASS",
+   "evidence": [
+    "Źródła tylko z projektu i snapshotu (I2–I4, foreign_ref); injection oflagowany, URL usunięty (X1); brak HTML/SVG, escapowanie (X2, U6, U18b); zewnętrzne AI nieużyte (FIXTURE); dane syntetyczne, bez sekretów"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G5",
+   "status": "PASS",
+   "evidence": [
+    "php -l, yarn build; testy etapu 41 + 28 + 51; regresja 01–09 (29 zestawów) zielona"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G6",
+   "status": "PASS",
+   "evidence": [
+    "ui_stage09 51/51: klawiatura, alert/status, stany, 4 szerokości, tekst 200%, kontrast, viewer; 15 screenshotów w ui-reference/stage09"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G7",
+   "status": "PASS",
+   "evidence": [
+    "Statusy przebiegu z bazy, tryb FIXTURE jawny, wynik decyzji per sekcja (role=status), podstawa i pewność przy każdym bloku"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G8",
+   "status": "PASS",
+   "evidence": [
+    "STAGE-09.md i .json zgodne; UX_TEMPLATE.md (nowy), AI_CONTRACT, DATA_MODEL, TEST_COMMANDS, PROGRESS zaktualizowane"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G9",
+   "status": "PASS",
+   "evidence": [
+    "Etapy 05 i 08 done; etap 07 z jawnym blockerem live, który nie dotyczy 09; żadna integracja nie aktywowana"
+   ],
+   "reason": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "integracja etapu 09 (UX Strategy)",
+   "command": "WP eval-file tests/brainstormer/strategy_ux_integration.php",
+   "exit_code": 0,
+   "mode": "fixture",
+   "status": "PASS",
+   "evidence": [
+    "41/41 PASS"
+   ]
+  },
+  {
+   "name": "HTTP etapu 09",
+   "command": "bash tests/brainstormer/http_strategy_ux.sh <konta> <scratch>/h09 <wrapper WP-CLI>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "WYNIK: PASS=28 FAIL=0"
+   ]
+  },
+  {
+   "name": "UI etapu 09 (headless)",
+   "command": "node tests/brainstormer/ui_stage09.mjs <playwright-core> <chrome-headless-shell> <konta> .ai-workflow/ui-reference/stage09 <wrapper> <workdir>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "51/51 PASS",
+    "15 screenshotów"
+   ]
+  },
+  {
+   "name": "build",
+   "command": "yarn build",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "Vite build OK"
+   ]
+  },
+  {
+   "name": "lint PHP",
+   "command": "php -l (app, config, functions.php)",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "brak błędów"
+   ]
+  },
+  {
+   "name": "regresja 01–09",
+   "command": "bash <scratch>/regress.sh",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "29 zestawów exit 0: 26, 23, 55, 38, 13, 45, 34, 54, 32, 57, 39, 12, 84, 54, 78, 71, 90, 39, 36, 27, 31, 36, 55, 30, 45, 41, 28, 51 + lint"
+   ]
+  },
+  {
+   "name": "backup/restore migracji 0008",
+   "command": "backup_restore.sh pre0008 / post0008",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "restore 36 i 38 tabel, sumy zgodne"
+   ]
+  }
+ ],
+ "migrations": {
+  "applied": [
+   "0008_strategy"
+  ],
+  "backup_evidence": "backups/local-20261110-1007-pre0008.sql (704871 B, sha256 1687a86d4f5aee2b…, 0600), restore testowy 36 tabel zgodny (checksum 8218892564)",
+  "restore_evidence": "backups/local-20261110-1025-post0008.sql (731255 B, sha256 82795bec4fee15e5…, 0600), restore testowy 38 tabel zgodny (checksum 4365581610), bstorm_restore_test usunięta"
+ },
+ "blockers": [
+  {
+   "scope": "ai_live",
+   "reason": "AI live nieskonfigurowane; generowanie zweryfikowane wyłącznie w trybie FIXTURE. Nie blokuje etapu 09.",
+   "required_action": "Operator: konfiguracja dostępu, zakresu danych i budżetu (AI_CONTRACT §2), potem WP bstorm ai contract i generowanie sekcji live"
+  },
+  {
+   "scope": "figjam_live",
+   "reason": "Przeniesione z etapu 07; nie dotyczy etapu 09.",
+   "required_action": "Jak w STAGE-07/08"
+  }
+ ],
+ "risks": [
+  "Limit odpowiedzi live: domyślne max_output_tokens=2000 (16000 znaków) może nie wystarczyć na cały raport live (oversized_output) — generować sekcjami lub podnieść limit.",
+  "Plansze w podglądzie bez wymuszonego 16:9 (bez cichego przycinania); kontrola przepełnienia i paginacja PDF — etapy 11–12.",
+  "REFERENCE_MAPPING.md nie istnieje w repozytorium ani w załącznikach; mapowanie sekcji odtworzone w UX_TEMPLATE.md i szablonie — do potwierdzenia przez właściciela.",
+  "Formularz poprawki nie zarządza źródłami bloków (zachowuje odwołania); edycja źródeł w edytorze (etap 11).",
+  "Router nie zwraca 405 dla PUT/DELETE (istniejący wzorzec); takie żądania nie zmieniają danych (U27)."
+ ],
+ "resume": {
+  "next_step": "Etap 10: Generator Marketing Strategy (strategy_documents.type=marketing, DocumentService/DraftService, schemat bstorm.page_block.v1 z własnym szablonem). Akceptacja AI live i FigJam live po działaniu operatora.",
+  "checkpoint": ".ai-workflow/reports/STAGE-09.json"
+ },
+ "runtime": {
+  "model_requested": null,
+  "model_resolved": "claude-opus-5-5",
+  "effort_requested": null,
+  "effort_resolved": null
+ },
+ "deployed": false
+}

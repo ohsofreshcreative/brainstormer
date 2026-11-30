@@ -1,0 +1,255 @@
+{
+ "stage_id": "11",
+ "status": "done",
+ "scope": "local",
+ "live_status": "not_verified",
+ "live_breakdown": [
+  "ai",
+  "figjam"
+ ],
+ "date": "2026-11-10",
+ "environment": {
+  "url": "http://brainstormer.local/brainstormer/",
+  "db": "local (MySQL 8.4.0), bez migracji",
+  "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+  "git_head": "513488a (zmiany niezacommitowane)",
+  "browser_for_tests": "chrome-headless-shell (Playwright cache 1254), playwright-core poza repo",
+  "test_dataset": "syntetyczne: projekty TEST-S11* (usunięte po testach), konta bstorm_test_*; AI wyłącznie FIXTURE"
+ },
+ "summary": "Wspólny edytor plansz dla raportów UX i marketingowego (własne szablony): miniatury/sekcje, plansza 16:9, inspektor Treść/Układ/Tło/AI; edycja bloków w kontrolowanych układach (kolumny, span, rozmiar, wyrównanie); dodawanie/duplikacja (nowe ID + copied_from)/ukrywanie/przenoszenie plansz, bloków i sekcji (w tym własnych) z alternatywą klawiaturową; undo/redo, szkic lokalny, autosave z debounce i optimistic lock, scalenie trójstronne przy 409, keepalive; historia i przywracanie jako nowa rewizja; AI planszy page_edit (Rozbuduj/Skróć/Alternatywa/Generuj z Discovery) zawsze jako propozycja z diffem i kontrolą hash planszy; zmiana wiedzy tylko sugeruje zakres; read-only dla viewera. Bez migracji i bez nowego frameworka.",
+ "changed_files": [
+  "app/Brainstormer/Strategy/EditorService.php (nowy)",
+  "app/Brainstormer/Strategy/PageAiService.php (nowy)",
+  "app/Brainstormer/Http/EditorApi.php (nowy)",
+  "app/Brainstormer/Http/StrategyController.php",
+  "app/Brainstormer/Http/ProjectsController.php",
+  "app/Brainstormer/Strategy/DocumentSchema.php",
+  "app/Brainstormer/Strategy/DocumentService.php",
+  "app/Brainstormer/Ai/Prompts.php",
+  "app/Brainstormer/Ai/AiController.php",
+  "app/Brainstormer/Ai/GenerationService.php",
+  "app/Brainstormer/Ai/ContextBuilder.php",
+  "app/Brainstormer/Ai/OutputValidator.php",
+  "app/Brainstormer/Ai/FixtureProvider.php",
+  "resources/strategy/schemas/page_block.v1.json",
+  "resources/ai/schemas/page_edit.v1.json (nowy)",
+  "resources/ai/prompts/page_edit.v1.txt (nowy)",
+  "resources/js/bstorm-editor.js (nowy)",
+  "resources/js/brainstormer.js",
+  "resources/css/brainstormer.css",
+  "resources/views/brainstormer/strategy/editor.blade.php (nowy)",
+  "resources/views/brainstormer/strategy/revision.blade.php",
+  "resources/views/brainstormer/strategy/history.blade.php",
+  "resources/views/brainstormer/strategy/document.blade.php",
+  "resources/views/brainstormer/strategy/partials/section.blade.php",
+  "resources/views/brainstormer/layouts/app.blade.php",
+  "resources/views/brainstormer/login.blade.php",
+  "tests/brainstormer/editor_integration.php (nowy)",
+  "tests/brainstormer/editor_fixture.php (nowy)",
+  "tests/brainstormer/http_editor.sh (nowy)",
+  "tests/brainstormer/ui_stage11.mjs (nowy)",
+  "tests/brainstormer/ui_stage09.mjs (U15)",
+  "public/build/**",
+  ".ai-workflow/EDITOR_GUIDE.md (nowy), DATA_MODEL.md, AI_CONTRACT.md, UX_TEMPLATE.md, MARKETING_TEMPLATE.md, TEST_COMMANDS.md, PROGRESS.md, ui-reference/stage11/"
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "status": "PASS",
+   "evidence": [
+    "Ten sam edytor/API dla ux i marketing z własnymi szablonami 9/12 sekcji (HTTP H1–H2, UI E1–E2, integracja)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C2",
+   "status": "PASS",
+   "evidence": [
+    "Edycja, sortowanie, duplikacja z nowymi ID, przenoszenie bloków, undo/redo, trwała historia z ponownym odczytem DB (UI K1–K2, S1–S6; HTTP H8, H17, H24; integracja)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C3",
+   "status": "PASS",
+   "evidence": [
+    "Błąd sieci ≠ Zapisano, szkic (N1); reload (N2); zmiana strony (N3); dwie sesje → konflikt, scalenie/wybór wersji (C1–C3, H9); restore jako nowa rewizja (H14–H17); AI respektuje ręczną zmianę (A4, H22)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C4",
+   "status": "PASS",
+   "evidence": [
+    "Klawiatura (K1, S2), miniatury z numerem/tytułem/⚠ (P2), panele zwijane 768/390 i pełny edytor 1280/1440 bez poziomego scrolla (V390–V1440), zoom (Z1), podgląd (P1)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G1",
+   "status": "PASS",
+   "evidence": [
+    "Zmiany tylko w motywie Brainstormer; bez commitów, pushu, deployu i aktywacji integracji; HUNTER/Guesstimate/Fill Me In/Christie i źródła referencji nietknięte"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G2",
+   "status": "PASS",
+   "evidence": [
+    "CSRF: zapis bez nonce 403 (H5), restore bez nonce 403 (H16); viewer 403 na zapis/restore/AI (H11, H15, H18, R1); IDOR i typ w adresie 404 (H12, H13, H21)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G3",
+   "status": "PASS",
+   "evidence": [
+    "Bez migracji (JSON content, revision_origin VARCHAR(20), usermeta) — backup/restore nie wymagany; brak resetów DB/Git"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G4",
+   "status": "PASS",
+   "evidence": [
+    "Źródła bloków tylko ze snapshotu/dokumentu; XSS i obce pola usuwane (H10, integracja X1); materiały i odpowiedzi Discovery jako dane w kontekście AI"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G5",
+   "status": "PASS",
+   "evidence": [
+    "php -l wszystkich plików, node --check, yarn build OK; regresja 35/35"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G6",
+   "status": "PASS",
+   "evidence": [
+    "ui_stage11 31/31: klawiatura, miniatury, zwijane panele, 390/768/1280/1440 bez poziomego scrolla, zoom, podgląd; zrzuty ui-reference/stage11/"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G7",
+   "status": "PASS",
+   "evidence": [
+    "Statusy zapisu role=status, „Zapisano” wyłącznie po 200, tryb FIXTURE jawny, AI tylko propozycje z diffem (A1–A4, H19–H23)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G8",
+   "status": "PASS",
+   "evidence": [
+    "STAGE-11.md i .json zgodne; EDITOR_GUIDE.md; DATA_MODEL, AI_CONTRACT, UX_TEMPLATE, MARKETING_TEMPLATE, TEST_COMMANDS, PROGRESS"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G9",
+   "status": "PASS",
+   "evidence": [
+    "Etapy 09 i 10 done; blocker live 07 nie dotyczy 11; żadna integracja nie aktywowana; dane syntetyczne TEST-S11*"
+   ],
+   "reason": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "integracja etapu 11 (edytor)",
+   "command": "WP eval-file tests/brainstormer/editor_integration.php",
+   "exit_code": 0,
+   "mode": "fixture",
+   "status": "PASS",
+   "evidence": [
+    "32/32 PASS"
+   ]
+  },
+  {
+   "name": "HTTP etapu 11",
+   "command": "bash tests/brainstormer/http_editor.sh <konta> <scratch>/h11 <wrapper WP-CLI>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "WYNIK: 24 PASS, 0 FAIL"
+   ]
+  },
+  {
+   "name": "UI etapu 11 (headless)",
+   "command": "node tests/brainstormer/ui_stage11.mjs <playwright-core> <chrome-headless-shell> <konta> <screenshoty> <WP> <work>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "WYNIK: 31 PASS, 0 FAIL",
+    "ui-reference/stage11/ (12 zrzutów)"
+   ]
+  },
+  {
+   "name": "regresja etapów 01–11",
+   "command": "regress.sh (35 zestawów)",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "35/35 exit 0",
+    "ui_stage09 U15 zaktualizowany pod zamierzony formularz Przywróć → 51/51"
+   ]
+  },
+  {
+   "name": "build",
+   "command": "yarn build",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "bstorm-editor ≈44 kB"
+   ]
+  }
+ ],
+ "migrations": {
+  "applied": [],
+  "backup_evidence": "nie dotyczy — brak zmian schematu bazy (JSON content, revision_origin VARCHAR(20), usermeta bstorm_editor_drafts)",
+  "restore_evidence": "nie dotyczy"
+ },
+ "blockers": [
+  {
+   "scope": "ai_live",
+   "reason": "AI live nieskonfigurowane; AI planszy zweryfikowane wyłącznie w FIXTURE. Nie blokuje etapu 11.",
+   "required_action": "Operator: konfiguracja dostępu, zakresu danych i budżetu (AI_CONTRACT §2)"
+  },
+  {
+   "scope": "figjam_live",
+   "reason": "Blocker z etapu 07 (board testowy + import pluginu). Nie dotyczy etapu 11.",
+   "required_action": "Operator (etap 07)"
+  }
+ ],
+ "risks": [
+  "Scalanie konfliktu per sekcja (nie per blok).",
+  "Keepalive ~60 KB — większy dokument przy zamknięciu karty zostaje w szkicu lokalnym do kolejnego otwarcia na tym urządzeniu.",
+  "Stary formularz poprawki sekcji (etap 09/10) auto-paginuje i nadpisuje ręczny podział plansz sekcji — ujednolicić w etapie 13.",
+  "Obrazy tylko z materiałów projektu.",
+  "Przepełnienie mierzone heurystycznie (960 px) — weryfikacja przy PDF w etapie 12.",
+  "AI planszy live niezweryfikowane."
+ ],
+ "fixed_during_stage": [
+  "Fałszywy konflikt po zapisie keepalive i powrocie — ID szkicu zapamiętywane na serwerze.",
+  "Etykiety źródeł w inspektorze ([object Object]).",
+  "Panele boczne 1280/1440 rozciągały stronę — sticky z przewijaniem.",
+  "Za mała typografia planszy."
+ ],
+ "resume": {
+  "next_step": "Etap 12 — Szablony, personalizacja teł i eksport PDF (zakładka Tło w inspektorze jako punkt wejścia)",
+  "checkpoint": ".ai-workflow/reports/STAGE-11.json"
+ },
+ "runtime": {
+  "ai_mode": "fixture",
+  "external_calls": 0
+ },
+ "deployed": false
+}

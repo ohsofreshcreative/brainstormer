@@ -1,0 +1,37 @@
+{
+ "id": "marketing-studio",
+ "type": "marketing",
+ "version": 1,
+ "label": "Marketing Studio",
+ "description": "Ciemne okładki z gradientem granat → malina, ciepłe jasne plansze treści. Kompozycja: duży tytuł, otwarcia sekcji z numerem, stopka z numeracją.",
+ "accent": "#a3195b",
+ "accent_on_dark": "#ffb3d1",
+ "cover": {
+  "kind": "gradient",
+  "color": "#141832",
+  "gradient": {
+   "angle": 120,
+   "stops": [
+    {
+     "color": "#141832",
+     "at": 0
+    },
+    {
+     "color": "#6b1543",
+     "at": 100
+    }
+   ]
+  },
+  "text": "auto"
+ },
+ "content": {
+  "kind": "color",
+  "color": "#fbf8f4",
+  "text": "auto"
+ },
+ "brand": {
+  "name": "OhSoFresh",
+  "footer": "Marketing Strategy",
+  "numbering": true
+ }
+}

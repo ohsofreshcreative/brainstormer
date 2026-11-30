@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; --fg: var(--figma-color-text, #1f2328); --muted: var(--figma-color-text-secondary, #59636e); --bg: var(--figma-color-bg, #fff); --line: var(--figma-color-border, #d0d7de); --accent: var(--figma-color-bg-brand, #0d6efd); --warn: var(--figma-color-text-warning, #9a6700); --danger: var(--figma-color-text-danger, #cf222e); }
+  body { margin: 0; padding: 12px 16px 24px; font: 13px/1.45 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 16px 0 6px; }
+  p, li { margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .warn { color: var(--warn); }
+  .err { color: var(--danger); }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0 0; padding: 8px 12px 12px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  label { display: block; margin: 6px 0 2px; }
+  input[type=text], select, textarea { box-sizing: border-box; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+  textarea { min-height: 90px; font-family: ui-monospace, monospace; font-size: 11px; }
+  button { min-height: 32px; margin-top: 8px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ul { padding-left: 18px; margin: 4px 0; }
+  .ops li { word-break: break-word; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .chk { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0; }
+</style>
+</head>
+<body>
+  <h1>Brainstormer Discovery</h1>
+  <p class="muted" id="ctx">Ładowanie…</p>
+  <div id="messages" role="status" aria-live="polite"></div>
+
+  <fieldset>
+    <legend>1. Eksport z aplikacji → board</legend>
+    <label for="file">Plik z aplikacji (brainstormer-figjam-….json)</label>
+    <input id="file" type="file" accept="application/json,.json">
+    <div id="fk-wrap" hidden>
+      <label for="fk">Klucz boardu (fragment adresu figma.com/board/KLUCZ/…)</label>
+      <input id="fk" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="plan" hidden>
+      <h2>Podgląd zmian na boardzie</h2>
+      <ul id="plan-counts"></ul>
+      <div id="plan-conflicts"></div>
+      <div id="plan-missing"></div>
+      <ul id="plan-notes" class="muted"></ul>
+      <button id="apply" class="primary" type="button">Zastosuj na tym boardzie</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Board → aplikacja</legend>
+    <label for="session">Sesja na tej stronie</label>
+    <select id="session"></select>
+    <button id="collect" type="button">Zbierz odpowiedzi do pliku</button>
+    <div id="out" hidden>
+      <ul id="out-warnings" class="warn"></ul>
+      <p><a id="download" href="#" download="brainstormer-z-figjam.json">Pobierz plik do importu</a> · <button id="copy" type="button">Kopiuj JSON</button></p>
+      <label for="json">Zawartość pliku (wczytaj w aplikacji: Discovery → sesja → FigJam → Import)</label>
+      <textarea id="json" readonly></textarea>
+    </div>
+  </fieldset>
+
+<script>
+  // Wszystkie dane z pliku i boardu są wyświetlane wyłącznie przez textContent (bez wstawiania HTML).
+  var $ = function (id) { return document.getElementById(id) }
+  var state = { fileKey: null, pageId: null, sessions: [], doc: null }
+  var LABELS = { create: 'utworzy', update: 'zaktualizuje treść', sync: 'zsynchronizuje metadane', keep: 'bez zmian', keep_board: 'zachowa edycję z boardu', conflict: 'konflikty (pominie bez zgody)', missing: 'brak na boardzie (nie odtworzy bez zgody)', orphans: 'karteczki spoza tego pliku (zostaną)', duplicates: 'kopie karteczek (pominięte)' }
+
+  function send(msg) { parent.postMessage({ pluginMessage: msg }, '*') }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild) }
+  function li(text, cls) { var e = document.createElement('li'); e.textContent = text; if (cls) e.className = cls; return e }
+  function say(lines, cls) {
+    var box = $('messages'); clear(box)
+    var ul = document.createElement('ul'); ul.className = cls || ''
+    lines.forEach(function (l) { ul.appendChild(li(l)) })
+    box.appendChild(ul)
+  }
+  function uuid() {
+    var b = new Uint8Array(16); crypto.getRandomValues(b)
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1) }).join('')
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20)
+  }
+  function short(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > 70 ? t.slice(0, 70) + '…' : t }
+  function fileKey() { return state.fileKey || $('fk').value.trim() }
+
+  function renderSessions() {
+    var sel = $('session'); clear(sel)
+    if (!state.sessions.length) { var o = document.createElement('option'); o.textContent = 'Brak sesji Brainstormer na tej stronie'; o.value = ''; sel.appendChild(o); return }
+    state.sessions.forEach(function (s) { var o = document.createElement('option'); o.value = s.project_id + '/' + s.session_id; o.textContent = s.session_title + ' (' + s.questions + ' pytań)'; sel.appendChild(o) })
+  }
+
+  function renderPlan(plan) {
+    $('plan').hidden = false
+    var counts = $('plan-counts'); clear(counts)
+    Object.keys(LABELS).forEach(function (k) { if (plan.counts[k]) counts.appendChild(li(LABELS[k] + ': ' + plan.counts[k])) })
+    var conf = $('plan-conflicts'); clear(conf)
+    plan.ops.filter(function (o) { return o.op === 'conflict' }).forEach(function (o) {
+      var row = document.createElement('label'); row.className = 'chk'
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = o.key; cb.dataset.kind = 'overwrite'
+      var txt = document.createElement('span'); txt.textContent = 'Nadpisz wersją z aplikacji: „' + short(o.text) + '” (na boardzie: „' + short(o.board_text) + '”)'
+      row.appendChild(cb); row.appendChild(txt); conf.appendChild(row)
+    })
+    var miss = $('plan-missing'); clear(miss)
+    if (plan.counts.missing) {
+      var row = document.createElement('label'); row.className = 'chk'
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'recreate'
+      var txt = document.createElement('span'); txt.textContent = 'Odtwórz ' + plan.counts.missing + ' brakujących karteczek (usuniętych z boardu)'
+      row.appendChild(cb); row.appendChild(txt); miss.appendChild(row)
+    }
+    var notes = $('plan-notes'); clear(notes)
+    if (plan.foreign) notes.appendChild(li('Na stronie są karteczki innych sesji (' + plan.foreign + ') — plugin ich nie zmienia.'))
+    plan.orphans.forEach(function (o) { notes.appendChild(li('Poza plikiem: „' + short(o.text) + '” — zostaje na boardzie.')) })
+    $('apply').disabled = !plan.ops.some(function (o) { return ['create', 'update', 'sync', 'keep_board', 'conflict', 'missing'].indexOf(o.op) >= 0 })
+  }
+
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return
+    if (f.size > 2 * 1024 * 1024) return say(['Plik jest większy niż 2 MiB.'], 'err')
+    f.text().then(function (raw) {
+      try { state.doc = JSON.parse(raw) } catch (e) { return say(['To nie jest poprawny plik JSON.'], 'err') }
+      say(['Sprawdzam plik…'])
+      send({ type: 'preview', doc: state.doc, file_key: fileKey() || null })
+    })
+  })
+
+  $('apply').addEventListener('click', function () {
+    var overwrite = Array.prototype.map.call(document.querySelectorAll('input[data-kind=overwrite]:checked'), function (c) { return c.value })
+    var rec = $('recreate')
+    this.disabled = true
+    say(['Zapisuję na boardzie…'])
+    send({ type: 'apply', overwrite: overwrite, recreateMissing: !!(rec && rec.checked) })
+  })
+
+  $('collect').addEventListener('click', function () {
+    var v = $('session').value; if (!v) return say(['Na tej stronie nie ma karteczek Brainstormer.'], 'err')
+    var parts = v.split('/')
+    send({ type: 'collect', project_id: parts[0], session_id: parts[1], batch_id: uuid(), created_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), file_key: fileKey() })
+  })
+
+  $('copy').addEventListener('click', function () { $('json').select(); document.execCommand('copy'); say(['Skopiowano JSON.']) })
+
+  onmessage = function (ev) {
+    var m = ev.data && ev.data.pluginMessage; if (!m) return
+    if (m.type === 'init') {
+      state.fileKey = m.file_key; state.pageId = m.page_id; state.sessions = m.sessions
+      $('ctx').textContent = 'Plugin ' + m.plugin_version + ' · strona „' + m.page_name + '” · ' + (m.file_key ? 'board ' + m.file_key : 'klucz boardu nieznany — podaj go poniżej')
+      $('fk-wrap').hidden = !!m.file_key
+      renderSessions()
+    } else if (m.type === 'errors') {
+      say(m.errors, 'err'); $('apply').disabled = false
+    } else if (m.type === 'plan') {
+      say(['Podgląd gotowy — nic jeszcze nie zmieniono.']); renderPlan(m.plan)
+    } else if (m.type === 'applied') {
+      var lines = ['Zapisano: utworzono ' + m.log.created + ', zaktualizowano ' + m.log.updated + ', metadane ' + m.log.meta + '.']
+      if (m.log.skipped.length) lines.push('Pominięto ' + m.log.skipped.length + ' (konflikty lub brakujące).')
+      say(lines); state.sessions = m.sessions; renderSessions(); renderPlan(m.plan)
+    } else if (m.type === 'collected') {
+      var json = JSON.stringify(m.doc, null, 2)
+      $('out').hidden = false; $('json').value = json
+      var w = $('out-warnings'); clear(w); m.warnings.forEach(function (x) { w.appendChild(li(x)) })
+      var a = $('download'); if (a.dataset.url) URL.revokeObjectURL(a.dataset.url)
+      a.dataset.url = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.href = a.dataset.url
+      a.download = 'brainstormer-z-figjam-' + m.doc.batch_id.slice(0, 8) + '.json'
+      say(['Zebrano ' + m.doc.questions.length + ' pytań. Pobierz plik i wczytaj go w aplikacji — tam zobaczysz podgląd przed zapisem.'])
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+{
+  "stage_id": "02",
+  "status": "done",
+  "scope": "local",
+  "live_status": "not_configured",
+  "live_breakdown": {
+    "figjam": "not_verified",
+    "ai": "not_configured",
+    "christie_api": "not_available"
+  },
+  "date": "2026-11-09",
+  "environment": {
+    "url": "http://brainstormer.local/brainstormer/",
+    "db": "local (MySQL 8.4.0), bez nowych migracji",
+    "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+    "git_head": "513488a (zmiany niezacommitowane)",
+    "browser_for_tests": "chrome-headless-shell 158.0.8127.18 (Playwright cache 1254), playwright-core 1.65.0 poza repo",
+    "test_dataset": "syntetyczne: DemoData (fikcyjna firma), konta bstorm_test_*"
+  },
+  "summary": "Powłoka Brainstormer z własnym wejściem Vite (brainstormer.css/js, Tailwind 4 source(none), Inter lokalnie). Ciemny sidebar, jasny workspace, fioletowy akcent; nawigacja zależna od roli z oznaczeniem „wkrótce”; moduły niegotowe jako uczciwe placeholdery z numerem etapu. Biblioteka x-bstorm (button z wyjaśnieniem niedostępności, status, state, field, tabs, drawer, card, page-header, thumbnail, demo-notice) oraz partial inspektora. Widoki wzorcowe na danych demonstracyjnych: komponenty, stany, Discovery, UX, Marketing, szkielet edytora. Testy UI headless 84/84 (4 szerokości, klawiatura, zoom 200%, kontrast, reduced motion, błąd API, role), regresja 01 bez zmian. Makieta obrazowa niedostępna — UI_REFERENCE.md i screenshoty są wzorcem regresji.",
+  "changed_files": [
+    "vite.config.js (+2 wejścia brainstormer)",
+    "resources/css/brainstormer.css",
+    "resources/js/brainstormer.js",
+    "resources/fonts/inter/** (OFL)",
+    "resources/views/components/bstorm/*.blade.php (11)",
+    "resources/views/brainstormer/{layouts/app,login,message,progress,projects,module}.blade.php",
+    "resources/views/brainstormer/partials/{inspector,strategy-outline}.blade.php",
+    "resources/views/brainstormer/reference/*.blade.php (7)",
+    "app/Brainstormer/Http/Router.php",
+    "app/Brainstormer/Support/{Assets,Navigation,DemoData}.php",
+    "app/Brainstormer/Projects/ProjectRepository.php",
+    "tests/brainstormer/ui_stage02.mjs (nowy), ui_check.mjs (U4 → /projekty)",
+    "public/build/** (yarn build)",
+    ".ai-workflow/{UI_REFERENCE.md,ui-reference/**,TEST_COMMANDS.md,PROGRESS.md,reports/STAGE-02.*}"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "status": "PASS",
+      "evidence": [
+        "powłoka: ciemny sidebar #171525, workspace #f5f4f8, akcent #7452e8; workspace bez trybu ciemnego",
+        "komponenty header/przyciski/formularze/tabs/drawer/statusy/karty/miniatury/inspektor w wzorce/komponenty",
+        "osobne układy Discovery, UX, Marketing; edytor jako opisany szkielet",
+        "dane demo oznaczone (demo-notice, status demo, kontekst projektu)",
+        "screenshoty w .ai-workflow/ui-reference"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C2",
+      "status": "PASS",
+      "evidence": [
+        "V1–V4: viewer bez Szablonów/Ustawień i bez Nowy projekt, /ustawienia 403 forbidden; operator widzi wszystko",
+        "render 32 tras (operator, viewer) bez błędów, 404 dla nieznanego wzorca",
+        "stany loading/empty/error/partial/stale/unconfigured/forbidden + długi tytuł; A1–A3 błąd API w aria-live",
+        "niegotowe akcje aria-disabled z widocznym wyjaśnieniem (K11)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C3",
+      "status": "PASS",
+      "evidence": [
+        "H: 10 widoków × 1440/1280/768/390 bez poziomego scrolla, Z: zoom tekstu 200% @1280/390",
+        "K1–K11 klawiatura (skip link, kolejność Tab, tabs, drawer: pułapka fokusu, Esc, powrót fokusu), M1–M4 menu i drawer edytora",
+        "kontrast z obliczonych stylów: 12 par ≥ 4.5 (4.88–15.22)",
+        "R1 reduced motion"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G1",
+      "status": "PASS",
+      "evidence": [
+        "zmiany tylko w motywie Brainstormer (app/Brainstormer, widoki, assety aplikacji, tests, .ai-workflow)",
+        "CSS strony WWW nietknięty; zmiany użytkownika w vite.config.js zachowane",
+        "brak commit/push/deploy"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G2",
+      "status": "PASS",
+      "evidence": [
+        "Router: capability na każdym module (403), nawigacja filtrowana rolą",
+        "http_smoke 23/23 (401/403/CSRF bez regresji)",
+        "integracyjne 26/26 (ProjectPolicy, IDOR)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G3",
+      "status": "PASS",
+      "evidence": [
+        "etap bez migracji i bez zapisu danych; widoki demo nie wykonują operacji"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G4",
+      "status": "PASS",
+      "evidence": [
+        "dane demo syntetyczne, bez danych klientów",
+        "nonce REST tylko dla zalogowanych w meta; brak kluczy w przeglądarce",
+        "hasła testowe tylko w pliku 600 poza repo",
+        "font lokalny, bez zewnętrznych CDN"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G5",
+      "status": "PASS",
+      "evidence": [
+        "php -l app/Brainstormer OK, node --check JS OK",
+        "yarn build OK",
+        "ui_stage02 84/84, ui_check 12/12, integration 26/26, http_smoke 23/23"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G6",
+      "status": "PASS",
+      "evidence": [
+        "4 szerokości, klawiatura, zoom 200%, kontrast, reduced motion, stany błędu/pustki/braku uprawnień zweryfikowane w przeglądarce headless"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G7",
+      "status": "PASS",
+      "evidence": [
+        "moduły niegotowe: status „W przygotowaniu”, etykieta „wkrótce”, numer etapu; brak udawanych funkcji",
+        "Postęp nadal wyłącznie z importu raportów; przycisk Sprawdź aktualność tylko porównuje z REST"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G8",
+      "status": "PASS",
+      "evidence": [
+        "STAGE-02.md/json zgodne",
+        "UI_REFERENCE.md, TEST_COMMANDS.md, PROGRESS.md zaktualizowane",
+        "raport zaimportowany walidatorem aplikacji"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G9",
+      "status": "PASS",
+      "evidence": [
+        "01 done przed rozpoczęciem",
+        "bez rozpoczęcia 03 (Nowy projekt nieaktywny z wyjaśnieniem)"
+      ],
+      "reason": null
+    }
+  ],
+  "tests": [
+    {
+      "name": "php lint",
+      "command": "php -l app/Brainstormer/**",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "bez błędów"
+      ]
+    },
+    {
+      "name": "js syntax",
+      "command": "node --check resources/js/brainstormer.js tests/brainstormer/*.mjs",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "OK"
+      ]
+    },
+    {
+      "name": "render tras (curl, przed buildem)",
+      "command": "curl 16 tras × operator/viewer",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "32× bez błędu PHP/Blade",
+        "stan unconfigured bez builda",
+        "viewer 403 szablony/ustawienia"
+      ]
+    },
+    {
+      "name": "yarn build",
+      "command": "yarn build",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "manifest: resources/css/brainstormer.css, resources/js/brainstormer.js",
+        "uruchomiony przez agenta za zgodą użytkownika"
+      ]
+    },
+    {
+      "name": "ui_stage02 (1. przebieg)",
+      "command": "node tests/brainstormer/ui_stage02.mjs …",
+      "exit_code": 1,
+      "mode": "local",
+      "status": "FAIL",
+      "evidence": [
+        "80/84; zoom 200%: pasek mobilny @390, kolumny edytora @1280 → poprawki Blade + rebuild"
+      ]
+    },
+    {
+      "name": "ui_stage02",
+      "command": "node tests/brainstormer/ui_stage02.mjs <pw> <chrome> <konta> <shots>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "84/84",
+        "45 screenshotów w .ai-workflow/ui-reference"
+      ]
+    },
+    {
+      "name": "ui_check (regresja 01)",
+      "command": "node tests/brainstormer/ui_check.mjs …",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "12/12 po aktualizacji U4 → /projekty"
+      ]
+    },
+    {
+      "name": "integration (regresja 01)",
+      "command": "wp eval-file tests/brainstormer/integration.php <fixtures>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "26/26"
+      ]
+    },
+    {
+      "name": "http_smoke (regresja 01)",
+      "command": "bash tests/brainstormer/http_smoke.sh <konta> <work>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "23/23"
+      ]
+    }
+  ],
+  "migrations": {
+    "applied": [],
+    "backup_evidence": null,
+    "restore_evidence": null
+  },
+  "blockers": [],
+  "risks": [
+    "Brak makiety obrazowej — UI jest interpretacją opisu DESIGN_SYSTEM; zaakceptować wzorce lub dostarczyć makietę przed etapami 06–12",
+    "public/build zmieniony przez yarn build (także hashe assetów strony WWW) — commit public/build po stronie użytkownika",
+    "Zoom tekstu testowany przez font-size 200% na html (breakpointy rem się nie przesuwają); brak testu prawdziwego zoomu przeglądarki",
+    "Binarka chrome-headless-shell w cache Playwright niestabilna — przypiąć w 12"
+  ],
+  "resume": {
+    "next_step": "Etap 03: projekty i materiały klienta — tworzenie projektu (przycisk Nowy projekt), członkostwa, upload materiałów; użyć komponentów x-bstorm.",
+    "checkpoint": ".ai-workflow/reports/STAGE-02.json"
+  },
+  "runtime": {
+    "model_requested": null,
+    "model_resolved": "claude-opus-5-5",
+    "effort_requested": null,
+    "effort_resolved": null
+  },
+  "deployed": false
+}

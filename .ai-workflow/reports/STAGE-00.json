@@ -1,0 +1,78 @@
+{
+  "stage_id": "00",
+  "status": "done",
+  "scope": "local",
+  "live_status": "not_verified",
+  "live_breakdown": {"figjam": "not_verified", "ai": "not_configured"},
+  "date": "2026-11-09",
+  "environment": {
+    "project_root": "/Users/Arek/Websites/brainstormer",
+    "wp_root": "/Users/Arek/Websites/brainstormer/app/public",
+    "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+    "git_head": "513488a",
+    "url": "http://brainstormer.local",
+    "db": {"name": "local", "prefix": "wp_", "server": "MySQL 8.4.0", "local_run_id": "VDDECb6Vy"},
+    "versions": {"wordpress": "7.1.4", "php": "8.5.12", "wp_cli": "2.12.0", "acorn": "5.0.5", "acf_composer": "3.4.4", "tailwindcss": "4.3.5", "vite": "8.3.7", "node": "26.0.0", "yarn": "1.22.22", "chrome_headless_shell": "156.0.8078.4"},
+    "app_code": "not_existing"
+  },
+  "summary": "Potwierdzono niezależne środowisko Brainstormer (LocalWP, DB local, brainstormer.local); kod aplikacji nie istnieje (motyw to starter WWW). Zapisano AUDIT, REUSE_MATRIX, TEST_COMMANDS i ADR-001..003. Próba PDF w headless Chromium PASS (16:9, Inter, polskie znaki, obraz, tło, blokada overflow, izolacja sieci). Kontrakt Discovery JSON v1 13/13 PASS w trybie fixture; live FigJam not_verified (brak test boardu). Backup/restore DB sprawdzony na bazie testowej.",
+  "changed_files": [
+    ".ai-workflow/AUDIT.md",
+    ".ai-workflow/REUSE_MATRIX.md",
+    ".ai-workflow/TEST_COMMANDS.md",
+    ".ai-workflow/ADR-001-ENVIRONMENT.md",
+    ".ai-workflow/ADR-002-FIGJAM.md",
+    ".ai-workflow/ADR-003-PDF.md",
+    ".ai-workflow/PROGRESS.md",
+    ".ai-workflow/prototypes/pdf/render_trial.py",
+    ".ai-workflow/prototypes/pdf/verify_pdf.py",
+    ".ai-workflow/prototypes/pdf/trial-summary.json",
+    ".ai-workflow/prototypes/figjam/discovery-exchange.schema.json",
+    ".ai-workflow/prototypes/figjam/roundtrip_trial.py",
+    ".ai-workflow/prototypes/figjam/trial-results.json",
+    ".ai-workflow/reports/STAGE-00.md",
+    ".ai-workflow/reports/STAGE-00.json"
+  ],
+  "criteria": [
+    {"id": "C1", "status": "PASS", "evidence": ["AUDIT.md §Środowisko: rooty, DB local/wp_, URL, Local run ID", "git status: zmiany użytkownika nietknięte, nowy tylko .ai-workflow/"], "reason": null},
+    {"id": "C2", "status": "PASS", "evidence": ["AUDIT.md", "REUSE_MATRIX.md", "ADR-001", "TEST_COMMANDS.md z odtwarzalnymi komendami", "php -l 46/46, composer validate, node --check"], "reason": "yarn build NOT_RUN zgodnie z polityką AGENTS.md (uruchamia użytkownik); etap nie zmienia wejść builda"},
+    {"id": "C3", "status": "PASS", "evidence": ["ADR-003 + prototypes/pdf/trial-summary.json", "ADR-002 + prototypes/figjam/trial-results.json 13/13"], "reason": "FigJam live osobno: not_verified, blocker w ADR-002"},
+    {"id": "C4", "status": "PASS", "evidence": ["ADR-001 §Decyzje otwarte (wpływ, właściciel, warunek)", "ADR-002 §Blocker live"], "reason": null},
+    {"id": "G1", "status": "PASS", "evidence": ["praca tylko w /Users/Arek/Websites/brainstormer i scratch", "bstorm_restore_test utworzona i usunięta", "brak commit/push/deploy"], "reason": null},
+    {"id": "G2", "status": "PASS", "evidence": ["brak zmienionych endpointów/widoków/jobów; model capabilities + membership w ADR-001 §4"], "reason": "zakres: plan; negatywne testy dostępu od 01"},
+    {"id": "G3", "status": "PASS", "evidence": ["mysqldump exit 0, restore exit 0, 12/12 tabel, CHECKSUM wp_posts zgodny"], "reason": "brak migracji w 00; plan migratora addytywnego w ADR-001 §3"},
+    {"id": "G4", "status": "PASS", "evidence": ["sekrety nieodczytane (hasła DB, key)", "kontrakt odrzuca złe payloady, treść sticky jako dane (T9, T10)", "renderer bez sieci (test ext/loopback)"], "reason": "uploads publiczne — prywatny storage zaplanowany (ADR-001 §7)"},
+    {"id": "G5", "status": "PASS", "evidence": ["php -l 46/46", "composer validate valid", "node --check OK", "render_trial exit 0", "roundtrip_trial exit 0"], "reason": "yarn build NOT_RUN (polityka; brak zmian w resources/); brak testów automatycznych w repo — baseline jawnie missing"},
+    {"id": "G6", "status": "PASS", "evidence": ["brak zmienionych ekranów"], "reason": "nie dotyczy etapu 00"},
+    {"id": "G7", "status": "PASS", "evidence": ["fixture/local/live rozdzielone; live FigJam not_verified, AI not_configured"], "reason": null},
+    {"id": "G8", "status": "PASS", "evidence": ["STAGE-00.md i STAGE-00.json zgodne", "PROGRESS.md zaktualizowany"], "reason": "model/effort: dziedziczone z Christie, nie wymuszane"},
+    {"id": "G9", "status": "PASS", "evidence": ["brak zależności etapu", "brak rozpoczęcia 01, brak aktywacji integracji"], "reason": null}
+  ],
+  "tests": [
+    {"name": "php lint", "command": "php -l (46 plików app/config/functions.php/index.php)", "exit_code": 0, "mode": "local", "status": "PASS", "evidence": ["files=46 fails=0"]},
+    {"name": "composer validate", "command": "composer validate --no-check-publish", "exit_code": 0, "mode": "local", "status": "PASS", "evidence": ["./composer.json is valid"]},
+    {"name": "js syntax", "command": "node --check vite.config.js resources/js/*.js resources/js/blocks/*.js", "exit_code": 0, "mode": "local", "status": "PASS", "evidence": []},
+    {"name": "yarn build baseline", "command": "yarn build", "exit_code": null, "mode": "local", "status": "NOT_RUN", "evidence": ["AGENTS.md: build uruchamia użytkownik"]},
+    {"name": "pdf trial", "command": "python -I .ai-workflow/prototypes/pdf/render_trial.py <chrome-headless-shell> <fonts> <out>", "exit_code": 0, "mode": "local", "status": "PASS", "evidence": ["unsplit overflow 742px -> blocked", "split: 6 stron 960x540pt, Inter only, 34/34 wierszy, 0 brakujących polskich znaków, 1 obraz, ~0.2s, RSS ~110MB"]},
+    {"name": "pdf network isolation", "command": "chrome-headless-shell --proxy-server=http://127.0.0.1:9 --host-resolver-rules='MAP * ~NOTFOUND' --dump-dom net.html", "exit_code": 0, "mode": "local", "status": "PASS", "evidence": ["ext=0 loc=0 naturalWidth"]},
+    {"name": "discovery json round-trip", "command": "python -I .ai-workflow/prototypes/figjam/roundtrip_trial.py .ai-workflow/prototypes/figjam/discovery-exchange.schema.json", "exit_code": 0, "mode": "fixture", "status": "PASS", "evidence": ["13/13 PASS"]},
+    {"name": "db backup/restore", "command": "mysqldump --single-transaction local > scratch; mysql bstorm_restore_test < dump; CHECKSUM TABLE", "exit_code": 0, "mode": "local", "status": "PASS", "evidence": ["12/12 tabel, wp_posts 5/5, wp_options 191/191, checksum zgodny"]},
+    {"name": "figjam live round-trip", "command": null, "exit_code": null, "mode": "live", "status": "NOT_RUN", "evidence": ["brak test boardu i zgody operatora"]}
+  ],
+  "migrations": {"applied": [], "backup_evidence": "mysqldump local -> scratch (487814 B, sha256 3ae574d23004b3be…)", "restore_evidence": "restore do bstorm_restore_test: 12/12 tabel, CHECKSUM wp_posts 656620757 = 656620757; baza usunięta"},
+  "blockers": [
+    {"scope": "live", "reason": "brak testowego boardu FigJam i zgody na zapis", "required_action": "operator podaje link do pustego test boardu i zgodę na tworzenie/odczyt sticky (przed 07)"},
+    {"scope": "live", "reason": "dostawca AI nieskonfigurowany", "required_action": "właściciel wybiera dostawcę, politykę danych i budżet (przed 05 live)"}
+  ],
+  "risks": [
+    "Uruchamianie migracji/workera przez agenta vs polityka AGENTS.md — decyzja użytkownika przed G3 w 01",
+    "Brak Ghostscript — spatie/pdf-to-image nie zadziała w 03",
+    "Chromium tylko w cache Playwright użytkownika — przypiąć w 12",
+    "Prywatny klucz key śledzony w Git",
+    "pm.max_children=2 — żadnych długich operacji w requestach",
+    "AGENTS.md opisuje inne motywy (bergermann/h2otwock) — mapa repo nieaktualna"
+  ],
+  "resume": {"next_step": "Etap 01: utworzyć szkielet App\\Brainstormer, migrator wp_bstorm_* i tabelę jobs wg ADR-001 — najpierw uzyskać decyzję użytkownika, kto uruchamia `wp bstorm migrate`/worker (ADR-001 §Decyzje otwarte).", "checkpoint": ".ai-workflow/reports/STAGE-00.json"},
+  "runtime": {"model_requested": null, "model_resolved": "claude-opus-5-5", "effort_requested": null, "effort_resolved": null},
+  "deployed": false
+}

@@ -1514,11 +1514,6 @@
           "color": "rgb(var(--p-500))"
         },
         {
-          "name": "Primary (900)",
-          "slug": "primary-900",
-          "color": "rgb(var(--p-900))"
-        },
-        {
           "name": "Primary (Dark)",
           "slug": "primary-dark",
           "color": "rgb(var(--p-dark))"
@@ -1582,11 +1577,6 @@
           "name": "Third (Hover)",
           "slug": "third-hover",
           "color": "rgb(var(--t-hover))"
-        },
-        {
-          "name": "Third (100)",
-          "slug": "third-100",
-          "color": "rgb(var(--t-100))"
         },
         {
           "name": "Third (600)",

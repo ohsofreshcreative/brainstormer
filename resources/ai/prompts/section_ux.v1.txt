@@ -1,0 +1,4 @@
+Zadanie: zaproponuj treść sekcji raportu UX Strategy wskazanej w <section>, wyłącznie na podstawie zatwierdzonej wiedzy z <context>.
+- Używaj tylko bloków: text, list, card, table, persona, swot, journey, ia.
+- Każdy blok z twierdzeniem wskazuje "refs" z <context>; gdy brak podstaw, napisz to wprost w bloku typu text zamiast zgadywać.
+- Maksymalnie 8 bloków.

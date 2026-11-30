@@ -1,0 +1,435 @@
+{
+  "stage_id": "07",
+  "status": "blocked",
+  "scope": "local",
+  "live_status": "blocked",
+  "live_breakdown": [
+    "figjam",
+    "ai",
+    "christie_api"
+  ],
+  "date": "2026-11-10",
+  "environment": {
+    "url": "http://brainstormer.local/brainstormer/",
+    "db": "local (MySQL 8.4.0), migracja 0006_figjam",
+    "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+    "git_head": "513488a (zmiany niezacommitowane)",
+    "browser_for_tests": "chrome-headless-shell (Playwright cache 1254), playwright-core poza repo",
+    "test_dataset": "syntetyczne: projekty TEST-S07* (usunięte po testach), konta bstorm_test_*; FigJam wyłącznie fixture (board w pamięci), bez zapisu do Figmy"
+  },
+  "summary": "Wymiana Discovery ↔ FigJam przez wersjonowany plik JSON v1 i prywatny plugin FigJam (connectors/figjam/). Aplikacja: eksport zatwierdzonego zestawu, import z walidacją schematu/projektu/sesji, podgląd new/changed/conflict/unchanged, decyzje przy konfliktach, batch_id + plan_hash (idempotencja), mapa node (missing bez usuwania), treść karteczek jako czyszczony tekst z flagami. Zakres lokalny PASS (39/36/27/31/36 + pełna regresja 01–06); round-trip live NOT_RUN — blocker operatora.",
+  "changed_files": [
+    "app/Brainstormer/Database/Migrations/M0006Figjam.php",
+    "app/Brainstormer/Database/Migrator.php",
+    "app/Brainstormer/Figjam/Exchange.php",
+    "app/Brainstormer/Figjam/ImportRejected.php",
+    "app/Brainstormer/Figjam/NodeMap.php",
+    "app/Brainstormer/Figjam/BoardExport.php",
+    "app/Brainstormer/Figjam/ImportService.php",
+    "app/Brainstormer/Http/FigjamController.php",
+    "app/Brainstormer/Http/DiscoveryController.php",
+    "app/Brainstormer/Http/ProjectsController.php",
+    "app/Brainstormer/Discovery/AnswerService.php",
+    "app/Brainstormer/Discovery/Catalog.php",
+    "app/Brainstormer/Discovery/ExportService.php",
+    "app/Brainstormer/Support/ActivityLabels.php",
+    "resources/figjam/discovery-exchange.v1.schema.json",
+    "resources/views/brainstormer/discovery/figjam.blade.php",
+    "resources/views/brainstormer/discovery/figjam-import.blade.php",
+    "resources/views/brainstormer/discovery/partials/session-nav.blade.php",
+    "resources/views/brainstormer/discovery/exports.blade.php",
+    "resources/views/components/bstorm/status.blade.php",
+    "connectors/figjam/manifest.json",
+    "connectors/figjam/code.js",
+    "connectors/figjam/ui.html",
+    "tests/brainstormer/figjam_integration.php",
+    "tests/brainstormer/figjam_e2e.php",
+    "tests/brainstormer/figjam_connector.mjs",
+    "tests/brainstormer/figjam_contract.py",
+    "tests/brainstormer/figjam_contract.php",
+    "tests/brainstormer/http_figjam.sh",
+    "tests/brainstormer/ui_stage07.mjs",
+    "tests/brainstormer/cleanup_test_projects.php",
+    "public/build/**",
+    "FIGJAM_CONNECTOR.md, ADR-002-FIGJAM.md, DATA_MODEL.md, TEST_COMMANDS.md, PROGRESS.md, reports/STAGE-07.md/.json, ui-reference/stage07/ (15 png)"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "status": "PASS",
+      "evidence": [
+        "Aplikacja i plugin wymieniają zatwierdzony schemat v1. Mapowanie pytań i odpowiedzi jest trwałe: UUID w `pluginData`, `figjam_node_map`, node ID w ponownym eksporcie (integracja E4–E6, I2; konektor X1–X6, E1–E5; kontrakt 27/27 — jsonschema i PHP zgodne na plikach z round-tripu i 22 mutacjach)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C2",
+      "status": "PASS",
+      "evidence": [
+        "Reimport tego samego batcha = no-op, nowy batch z tą samą treścią = bez zmian, ten sam `batch_id` z inną treścią = 409. Konflikt po obu stronach wymaga decyzji, a historia zachowuje wszystkie wersje. Usunięty node to ostrzeżenie i mapa `missing`, bez kasowania. Pusta karteczka nie kasuje odpowiedzi. Eksport częściowy i wznowienie przechodzą bez duplikatów (integracja I3–I5, C1–C4, P1–P2, D1–D3, R1–R4; konektor X2–X3, R2, C1–C3, M1–M3, D1–D2; HTTP F12, F16, F19–F20)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C3",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reason": "Round-trip na prawdziwym boardzie wymaga testowego boardu, zgody operatora na zapis karteczek i importu pluginu w Figma desktop. Testy fixture (board w pamięci) nie zastępują tej akceptacji — patrz Blokery"
+    },
+    {
+      "id": "G1",
+      "status": "PASS",
+      "evidence": [
+        "Zmiany wyłącznie w motywie Brainstormer (`app/Brainstormer`, `resources`, `connectors/figjam`, `tests/brainstormer`, `.ai-workflow`, `public/build`). Bez zmian w HUNTER, Guesstimate, Fill Me In i Christie. Brak commitów, pushu i deployu"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G2",
+      "status": "PASS",
+      "evidence": [
+        "Nonce na każdym POST (HTTP F4, F8 → 403). Viewer-członek czyta bez formularzy, POST daje 403 (F25–F27, UI U2–U3). Spoza projektu → 404 (F29–F30, UI U1). Pobranie: `attachment`, `no-store`, `nosniff`, `CSP sandbox`, SHA-256. Bez tokenów i bez tokenów w URL"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G3",
+      "status": "PASS",
+      "evidence": [
+        "Migracja `0006_figjam` addytywna i idempotentna (drugi przebieg pomija). Backup przed migracją i po niej, restore testowy zgodny (sekcja Migracje)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G4",
+      "status": "PASS",
+      "evidence": [
+        "Wyłącznie dane syntetyczne (TEST-S07*, usuwane po testach). Brak zapisu do FigJam i wywołań zewnętrznego AI. Treść karteczek jest daną: czyszczona, flagowana, nigdy wykonywana (integracja I7, HTTP F23, UI P2, G1)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G5",
+      "status": "PASS",
+      "evidence": [
+        "`php -l` całego `app`, kompilacja widoków przez renderowanie w testach HTTP i UI, `yarn build` OK, pełna regresja w tle (sekcja Testy)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G6",
+      "status": "PASS",
+      "evidence": [
+        "ui_stage07 36/36: klawiatura (zastosowanie, radio konfliktu), `required` blokuje zapis bez decyzji, błąd pola (`aria-invalid` + `describedby`), `role=alert` przy odrzuceniu, 4 szerokości, zoom 200% bez poziomego scrolla, kontrast ≥ 4.5, ekran pluginu z etykietami"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G7",
+      "status": "PASS",
+      "evidence": [
+        "Stany jawne: zestaw niezatwierdzony, brak wymiany, brak powiązania, podgląd „nic nie zapisano”, częściowo zapisane, odrzucony plik z listą błędów, „live niezweryfikowana” na zakładce"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G8",
+      "status": "PASS",
+      "evidence": [
+        "STAGE-07.md/json zgodne. FIGJAM_CONNECTOR.md nowy. ADR-002, DATA_MODEL, TEST_COMMANDS, PROGRESS zaktualizowane. 15 screenshotów w `ui-reference/stage07`"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G9",
+      "status": "PASS",
+      "evidence": [
+        "Etap 06 done przed startem. Pełna regresja 01–06 plus nowe testy 07 w tle (wynik w sekcji Testy)"
+      ],
+      "reason": null
+    }
+  ],
+  "tests": [
+    {
+      "name": "integracja etapu 07 (wymiana FigJam)",
+      "command": "WP eval-file tests/brainstormer/figjam_integration.php",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "39/39 PASS"
+      ]
+    },
+    {
+      "name": "rdzeń pluginu FigJam + round-trip fixture",
+      "command": "node tests/brainstormer/figjam_connector.mjs <wp.sh> <katalog>",
+      "exit_code": 0,
+      "mode": "fixture",
+      "status": "PASS",
+      "evidence": [
+        "36/36 PASS; board w pamięci zamiast Figma Plugin API"
+      ]
+    },
+    {
+      "name": "kontrakt wymiany v1 (jsonschema ↔ PHP)",
+      "command": "<venv>/bin/python -I tests/brainstormer/figjam_contract.py …",
+      "exit_code": 0,
+      "mode": "contract",
+      "status": "PASS",
+      "evidence": [
+        "27/27 PASS, jsonschema 4.23.0, 22 mutacje"
+      ]
+    },
+    {
+      "name": "HTTP etapu 07",
+      "command": "bash tests/brainstormer/http_figjam.sh <konta> <scratch>/hf <wp.sh>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "SUMMARY pass=31 fail=0"
+      ]
+    },
+    {
+      "name": "UI etapu 07 (headless)",
+      "command": "node tests/brainstormer/ui_stage07.mjs …",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "36/36 PASS; 15 screenshotów w .ai-workflow/ui-reference/stage07/"
+      ]
+    },
+    {
+      "name": "yarn build",
+      "command": "yarn build",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "build OK"
+      ]
+    },
+    {
+      "name": "regresja: lint (php -l app/config)",
+      "command": "bash lint loop",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "OK"
+      ]
+    },
+    {
+      "name": "regresja: integracja etapu 01",
+      "command": "WP eval-file tests/brainstormer/integration.php",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "26 PASS"
+      ]
+    },
+    {
+      "name": "regresja: HTTP smoke",
+      "command": "bash tests/brainstormer/http_smoke.sh",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "23 PASS"
+      ]
+    },
+    {
+      "name": "regresja: integracja etapu 03",
+      "command": "WP eval-file tests/brainstormer/sources_integration.php",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "55 PASS"
+      ]
+    },
+    {
+      "name": "regresja: HTTP etapu 03",
+      "command": "bash tests/brainstormer/http_sources.sh",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "38 PASS"
+      ]
+    },
+    {
+      "name": "regresja: PDF real",
+      "command": "WP eval-file tests/brainstormer/pdf_real.php",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "13 PASS"
+      ]
+    },
+    {
+      "name": "regresja: integracja etapu 04",
+      "command": "WP eval-file tests/brainstormer/knowledge_integration.php",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "45 PASS"
+      ]
+    },
+    {
+      "name": "regresja: HTTP etapu 04",
+      "command": "bash tests/brainstormer/http_knowledge.sh",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "34 PASS"
+      ]
+    },
+    {
+      "name": "regresja: integracja etapu 05",
+      "command": "WP eval-file tests/brainstormer/ai_integration.php",
+      "exit_code": 0,
+      "mode": "fixture",
+      "status": "PASS",
+      "evidence": [
+        "54 PASS"
+      ]
+    },
+    {
+      "name": "regresja: HTTP etapu 05",
+      "command": "bash tests/brainstormer/http_ai.sh",
+      "exit_code": 0,
+      "mode": "fixture",
+      "status": "PASS",
+      "evidence": [
+        "32 PASS"
+      ]
+    },
+    {
+      "name": "regresja: integracja etapu 06",
+      "command": "WP eval-file tests/brainstormer/discovery_integration.php",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "57 PASS"
+      ]
+    },
+    {
+      "name": "regresja: HTTP etapu 06",
+      "command": "bash tests/brainstormer/http_discovery.sh",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "39 PASS"
+      ]
+    },
+    {
+      "name": "regresja: UI check",
+      "command": "node tests/brainstormer/ui_check.mjs",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "12 PASS"
+      ]
+    },
+    {
+      "name": "regresja: UI etapu 02",
+      "command": "node tests/brainstormer/ui_stage02.mjs",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "84 PASS"
+      ]
+    },
+    {
+      "name": "regresja: UI etapu 03",
+      "command": "node tests/brainstormer/ui_stage03.mjs",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "54 PASS"
+      ]
+    },
+    {
+      "name": "regresja: UI etapu 04",
+      "command": "node tests/brainstormer/ui_stage04.mjs",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "78 PASS"
+      ]
+    },
+    {
+      "name": "regresja: UI etapu 05",
+      "command": "node tests/brainstormer/ui_stage05.mjs",
+      "exit_code": 0,
+      "mode": "fixture",
+      "status": "PASS",
+      "evidence": [
+        "71 PASS"
+      ]
+    },
+    {
+      "name": "regresja: UI etapu 06",
+      "command": "node tests/brainstormer/ui_stage06.mjs",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "90 PASS"
+      ]
+    },
+    {
+      "name": "round-trip live w FigJam",
+      "command": "operator: plugin w Figma desktop na testowym boardzie",
+      "exit_code": null,
+      "mode": "live",
+      "status": "NOT_RUN",
+      "evidence": [
+        "brak testowego boardu, zgody na zapis i importu pluginu — blocker operatora"
+      ]
+    }
+  ],
+  "migrations": {
+    "applied": [
+      "0006_figjam"
+    ],
+    "backup_evidence": "backups/local-20261110-0731-pre0006.sql (648426 B, sha256 84ac42b9af9bb507…, 0600), restore testowy 31 tabel zgodny (checksum 6437415625)",
+    "restore_evidence": "backups/local-20261110-0731-post0006.sql (652772 B, sha256 8be91ed6a6bade06…), restore testowy 34 tabel zgodny (checksum 4301516081), bstorm_restore_test usunięta"
+  },
+  "blockers": [
+    {
+      "scope": "figjam_live",
+      "reason": "Brak testowego boardu FigJam i zgody operatora na zapis karteczek; plugin deweloperski wymaga importu manifestu w Figma desktop. Fixture nie zastępuje akceptacji live (C3).",
+      "required_action": "Operator: wskazać pusty testowy board (link), potwierdzić zgodę na tworzenie/odczyt karteczek, zaimportować connectors/figjam/manifest.json (Plugins → Development → Import plugin from manifest), wykonać scenariusz z FIGJAM_CONNECTOR.md › Akceptacja live."
+    }
+  ],
+  "risks": [
+    "Figma Plugin API (createSticky, createSection, ładowanie fontów, findAllWithCriteria, figma.fileKey z enablePrivatePluginApi, pobranie z iframe, pole id manifestu) niezweryfikowane live",
+    "Plugin obsługuje bieżącą stronę boardu; prosty układ siatki nowych karteczek",
+    "Poprawiono status 404 pobrania snapshotu Discovery z etapu 06 (status_header(200)) — zmiana poza nowymi plikami, pokryta regresją http_discovery 39/39",
+    "Widoki etapów 04–05 nadal pokazują błąd formularza dwukrotnie (poza zakresem)"
+  ],
+  "resume": {
+    "next_step": "Etap 08: Synteza Discovery i przegląd wiedzy. Akceptacja live etapu 07 do wykonania po działaniu operatora (FIGJAM_CONNECTOR.md).",
+    "checkpoint": ".ai-workflow/reports/STAGE-07.json"
+  },
+  "runtime": {
+    "model_requested": null,
+    "model_resolved": "claude-opus-5-5",
+    "effort_requested": null,
+    "effort_resolved": null
+  },
+  "deployed": false
+}

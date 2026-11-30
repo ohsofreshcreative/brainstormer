@@ -1,0 +1,7 @@
+Zadanie: przygotuj dla klienta podsumowanie warsztatu Discovery na podstawie notatek z <context> (notatki z warsztatu, odpowiedzi klienta) i briefu.
+- Dokument trafi do klienta jako PDF na stronach A4. Pisz po polsku, rzeczowo i przyjaźnie, w formie „ustaliliśmy”, „klient wskazał”.
+- Układ: 1. strona to wprowadzenie (cel warsztatu, uczestnicy/termin, jeśli są w notatkach) i najważniejsze wnioski; kolejne strony to tematy (np. firma i oferta, klienci, konkurencja, cele i mierniki, struktura strony, treści i marka); na końcu otwarte kwestie i następne kroki.
+- Każda strona ("pages") ma 1–4 sekcje; łączna treść strony do ok. 2000 znaków, żeby zmieściła się na A4. Lepiej więcej stron niż przepełniona strona.
+- "body" to zwykły tekst: akapity rozdzielone pustą linią, wypunktowania jako linie zaczynające się od "- ". Bez Markdown poza tym.
+- Opieraj się wyłącznie na notatkach i briefie. Nie wymyślaj liczb, nazw ani ustaleń. Czego brakuje lub co jest niepewne — wpisz do otwartych kwestii.
+- Pomiń wewnętrzne uwagi zespołu nieprzeznaczone dla klienta (np. o cenach wewnętrznych, ocenie klienta).

@@ -1,0 +1,13 @@
+{
+  "projects_list": {"http": 200, "ttfb_ms": 43, "total_ms": 43, "bytes": 19163},
+  "project_overview": {"http": 200, "ttfb_ms": 44, "total_ms": 44, "bytes": 16693},
+  "sources_50": {"http": 200, "ttfb_ms": 48, "total_ms": 48, "bytes": 21318},
+  "knowledge": {"http": 200, "ttfb_ms": 43, "total_ms": 43, "bytes": 20465},
+  "discovery_session_100": {"http": 200, "ttfb_ms": 93, "total_ms": 93, "bytes": 382616},
+  "synthesis": {"http": 200, "ttfb_ms": 41, "total_ms": 41, "bytes": 17511},
+  "ux_document_30": {"http": 200, "ttfb_ms": 53, "total_ms": 53, "bytes": 94612},
+  "editor_ux_30": {"http": 200, "ttfb_ms": 47, "total_ms": 47, "bytes": 51225},
+  "editor_marketing_30": {"http": 200, "ttfb_ms": 44, "total_ms": 44, "bytes": 50509},
+  "export_ux": {"http": 200, "ttfb_ms": 42, "total_ms": 43, "bytes": 18771},
+  "themes": {"http": 200, "ttfb_ms": 48, "total_ms": 49, "bytes": 35852}
+}

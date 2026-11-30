@@ -1,0 +1,121 @@
+{
+    "dataset": {
+        "projects": 10,
+        "sources": 50,
+        "source_chunks": 800,
+        "discovery_questions": 100,
+        "discovery_answers": 100,
+        "knowledge_items": 1,
+        "pages_ux": 30,
+        "content_bytes_ux": 16583,
+        "pages_marketing": 30,
+        "content_bytes_marketing": 15287
+    },
+    "lists": {
+        "projects_visible_to_strategist": {
+            "ms_median": 0.20000000000000001,
+            "ms_max": 0.59999999999999998,
+            "queries": 1,
+            "rows": 10
+        },
+        "sources_for_project": {
+            "ms_median": 0.10000000000000001,
+            "ms_max": 0.5,
+            "queries": 1,
+            "rows": 5
+        },
+        "knowledge_for_project": {
+            "ms_median": 0.10000000000000001,
+            "ms_max": 0.20000000000000001,
+            "queries": 1,
+            "rows": 1
+        },
+        "discovery_sessions": {
+            "ms_median": 0.69999999999999996,
+            "ms_max": 0.69999999999999996,
+            "queries": 1,
+            "rows": 1
+        },
+        "discovery_questions_100": {
+            "ms_median": 1,
+            "ms_max": 1,
+            "queries": 1,
+            "rows": 100
+        },
+        "synthesis_runs": {
+            "ms_median": 0.10000000000000001,
+            "ms_max": 1.5,
+            "queries": 1,
+            "rows": 1
+        },
+        "documents_ux": {
+            "ms_median": 0.10000000000000001,
+            "ms_max": 0.10000000000000001,
+            "queries": 1,
+            "rows": 1
+        },
+        "document_revisions": {
+            "ms_median": 0.10000000000000001,
+            "ms_max": 0.10000000000000001,
+            "queries": 1,
+            "rows": 3
+        },
+        "editor_bootstrap_30_pages": {
+            "ms_median": 1.2,
+            "ms_max": 11.4,
+            "queries": 9,
+            "rows": 23
+        },
+        "stale_marks_30_pages": {
+            "ms_median": 0.40000000000000002,
+            "ms_max": 0.59999999999999998,
+            "queries": 2,
+            "rows": 0
+        },
+        "exports_for_document": {
+            "ms_median": 0.10000000000000001,
+            "ms_max": 1.6000000000000001,
+            "queries": 1,
+            "rows": 0
+        }
+    },
+    "writes": {
+        "editor_save_30_pages": {
+            "ms_median": 5.7999999999999998,
+            "ms_max": 11.699999999999999,
+            "queries": 29
+        },
+        "create_10_projects_ms": 19.100000000000001,
+        "parse_job_txt_ms_median": 4.9199999999999999,
+        "add_100_questions_ms": 115.7,
+        "answer_save_ms_median": 0.80000000000000004,
+        "answer_save_ms_p95": 1.5,
+        "answer_save_queries": 8,
+        "synthesis_100_answers_ms": 26.300000000000001,
+        "synthesis_100_answers_queries": 210,
+        "generate_all_ux_fixture_ms": 14.800000000000001,
+        "generate_all_marketing_fixture_ms": 9.1999999999999993
+    },
+    "pdf": {
+        "ux": {
+            "status": "succeeded",
+            "error": null,
+            "pages": 30,
+            "bytes": 98120,
+            "request_ms": 4.0999999999999996,
+            "job_ms": 1032.2,
+            "php_peak_mb": 30.800000000000001,
+            "snapshot_bytes": 17942
+        },
+        "marketing": {
+            "status": "succeeded",
+            "error": null,
+            "pages": 30,
+            "bytes": 90780,
+            "request_ms": 3.6000000000000001,
+            "job_ms": 681.60000000000002,
+            "php_peak_mb": 30.800000000000001,
+            "snapshot_bytes": 16883
+        }
+    }
+}

@@ -1,0 +1,254 @@
+{
+  "stage_id": "03",
+  "status": "done",
+  "scope": "local",
+  "live_status": "not_configured",
+  "live_breakdown": {
+    "figjam": "not_verified",
+    "ai": "not_configured",
+    "christie_api": "not_available"
+  },
+  "date": "2026-11-10",
+  "environment": {
+    "url": "http://brainstormer.local/brainstormer/",
+    "db": "local (MySQL 8.4.0), migracja 0002_sources",
+    "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+    "git_head": "513488a (zmiany niezacommitowane)",
+    "browser_for_tests": "chrome-headless-shell 158.0.8127.18 (Playwright cache 1254), playwright-core 1.65.0 poza repo",
+    "test_dataset": "syntetyczne: 17 plików z make_source_fixtures.php, projekty TEST-* (usunięte po testach), konta bstorm_test_*"
+  },
+  "summary": "Projekty (firma, branża, brief, status active/archived, optymistyczna blokada), członkowie owner/editor/viewer z kontrolą capability i ochroną ostatniego właściciela, notatki z wersją. Materiały klienta: upload PDF/TXT/MD/PNG/JPEG/WebP z walidacją treści (MIME, sygnatura, HTML/SVG zawsze odrzucone, limity rozmiaru i pikseli, bezpieczna nazwa), prywatny storage poza webrootem (0440, SHA-256, klucz UUID), wersje, prywatne pobieranie (attachment, nosniff, CSP sandbox, no-store, 404 dla obcych). Trwała kolejka jobów z idempotencją i workerem w izolowanym procesie (timeout kill, 3 próby, orphan recovery, WP-Cron fallback). Parser: TXT/MD z zakresem wierszy, PDF przez smalot/pdfparser ze stroną, canvas dzielony na kadry ≤ 40 MP bez bitmapy, statusy parsed/partial/unreadable/failed z jawnym brakiem OCR. Usuwanie z potwierdzeniem, blokowane przy referencjach. Materiały nie trafiają do AI (ai_allowed=0).",
+  "changed_files": [
+    "composer.json, composer.lock (smalot/pdfparser ^2.12 — instalacja przez użytkownika)",
+    "app/Brainstormer/Database/Migrations/M0002Sources.php (+ rejestracja w Migrator)",
+    "app/Brainstormer/Projects/{ProjectRepository,ProjectService,NoteService}.php",
+    "app/Brainstormer/Sources/{Limits,UploadValidator,SourceStorage,SourceRepository,SourceService}.php",
+    "app/Brainstormer/Sources/Parsing/*.php (ParseResult, TextSplitter, TextParser, ImageParser, PdfParser, PdfTextExtractor, SmalotPdfExtractor, ParseFailure, ParseJobHandler)",
+    "app/Brainstormer/Jobs/{JobQueue,Worker}.php",
+    "app/Brainstormer/Http/{Router,ProjectsController}.php",
+    "app/Brainstormer/Support/{Config,Activity,ActivityLabels,ValidationException,Navigation}.php",
+    "app/Brainstormer/Console/BstormCommand.php (jobs work|run|list|recover)",
+    "app/Brainstormer/BrainstormerServiceProvider.php (Worker::register)",
+    "resources/views/brainstormer/projects/** (index, form, show, members, notes, note, sources, source, source-delete, partials) — zastępuje projects.blade.php",
+    "resources/views/brainstormer/layouts/app.blade.php (kontekst projektu), components/bstorm/{status,field}.blade.php",
+    "tests/brainstormer/{make_source_fixtures.php,sources_integration.php,http_sources.sh,ui_stage03.mjs,pdf_real.php,cleanup_test_projects.php}; integration.php (P9), http_smoke.sh (S11)",
+    "public/build/** (yarn build)",
+    ".ai-workflow/{SOURCE_INGESTION.md,ADR-004-SOURCE-PARSING.md,DATA_MODEL.md,TEST_COMMANDS.md,PROGRESS.md,ui-reference/stage03/**,reports/STAGE-03.*}"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "status": "PASS",
+      "evidence": [
+        "J1–J8: tworzenie (właściciel = twórca), walidacja, edycja z lock_version i 409 przy konflikcie, sanitizacja briefu, filtry listy, IDOR projektu",
+        "M1–M5: członkostwo viewer/editor ograniczone capability, brak dostępu dla konta bez access, ochrona ostatniego właściciela",
+        "N1–N4: notatki z blokadą i izolacją między projektami",
+        "H1–H3, H12, H16–H21: formularze HTTP z nonce (403 bez), 404 dla cudzych projektów, cofnięcie członkostwa odbiera dostęp",
+        "trwałość: dane w wp_bstorm_projects/project_members/project_notes; audyt activity_events z UUID"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C2",
+      "status": "PASS",
+      "evidence": [
+        "walidacja: spoof PDF↔PNG 422, huge.png 30000² 413, HTML/SVG (także pod .txt/.png/.md) 422, 26 MiB 413, path traversal → bezpieczna nazwa, plik na dysku {uuid}.bin",
+        "storage poza ABSPATH i uploads, 0440, sha256 zgodny, brak kopii w webroocie (H11)",
+        "pobranie: attachment, nosniff, CSP sandbox, private no-store; anonim → logowanie",
+        "limity parsera: 100 stron (partial page_limit), budżet 45 s (partial time_budget), twardy timeout procesu (H24: 3× kill, failed, powód w UI), 512 MB, 2 mln znaków",
+        "jawny wynik: scan → unreadable + ocr_unavailable, mixed → partial ze stroną bez tekstu, corrupt → unreadable; realnie przez smalot 13/13 (pdf_real.php)",
+        "canvas 20000×12000 pt: kadry ≤ 40 MP, raster not_rendered, brak bitmapy (P4–P6, R4)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C3",
+      "status": "PASS",
+      "evidence": [
+        "każdy materiał ma project_id, wersję (UNIQUE source_id+version_no) i fragmenty z locator (wiersze / strona / kadr+bbox)",
+        "wszystkie zapytania SourceRepository zawężone project_id; I1, H13, H14: materiał/pobranie z innego projektu → 404",
+        "J10: job projektu B nie przetworzy wersji z A (invalid_target)",
+        "ponowienie: ten sam job, fragmenty bez duplikatów (R1, H28 dup=0), oryginał niezmieniony (R2, R8)",
+        "usuwanie: wymaga nazwy (H29 422), blokowane przy referencji (D1 409), potem pliki/fragmenty usunięte + audyt (D2, H30–H31)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G1",
+      "status": "PASS",
+      "evidence": [
+        "zmiany w motywie Brainstormer (app/Brainstormer, widoki aplikacji, tests, .ai-workflow) + zależność composer",
+        "strona WWW, HUNTER, Guesstimate, Fill Me In, Christie nietknięte",
+        "brak commit/push/deploy"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G2",
+      "status": "PASS",
+      "evidence": [
+        "ProjectPolicy na każdej trasie projektu; viewer: 403 dla edycji/uploadu, brak członkostwa: 404",
+        "nonce na każdym POST; pobieranie tylko canView"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G3",
+      "status": "PASS",
+      "evidence": [
+        "migracja 0002 addytywna i idempotentna (2. przebieg bez zmian)",
+        "backup przed/po: backups/local-20261109-pre0002.sql, -post0002.sql (0600, poza repo); restore testowy zgodny (18/24 tabel), baza testowa usunięta"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G4",
+      "status": "PASS",
+      "evidence": [
+        "tylko dane syntetyczne; projekty TEST-* usunięte po testach, storage pusty",
+        "logi i audyt bez treści dokumentów; materiały nie idą do AI (ai_allowed=0); brak ładowania URL"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G5",
+      "status": "PASS",
+      "evidence": [
+        "php -l app/Brainstormer i tests OK, bash -n, node --check, kompilacja Blade OK, yarn build OK, composer validate OK"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G6",
+      "status": "PASS",
+      "evidence": [
+        "ui_stage03 54/54: klawiatura, stany empty/loading/error/forbidden/404, 7 widoków × 4 szerokości, zoom 200%, kontrast 4.88–5.75",
+        "regresja ui_check 12/12, ui_stage02 84/84"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G7",
+      "status": "PASS",
+      "evidence": [
+        "braki jawne w UI: OCR niedostępny, podgląd rastrowy kadrów niedostępny (ADR-004), parser PDF niezainstalowany → failed z powodem; brak fałszywych sukcesów"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G8",
+      "status": "PASS",
+      "evidence": [
+        "STAGE-03.md/json zgodne; SOURCE_INGESTION.md, ADR-004, DATA_MODEL.md, TEST_COMMANDS.md zaktualizowane"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G9",
+      "status": "PASS",
+      "evidence": [
+        "02 done przed rozpoczęciem; regresja 01–02 zielona"
+      ],
+      "reason": null
+    }
+  ],
+  "tests": [
+    {
+      "name": "integracja etapu 03",
+      "command": "WP eval-file tests/brainstormer/sources_integration.php <scratch>/srcfix",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "55/55 PASS"
+      ]
+    },
+    {
+      "name": "HTTP etapu 03",
+      "command": "bash tests/brainstormer/http_sources.sh <konta> <srcfix> <work> <wp-wrapper>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "38/38 PASS; H23 PDF parsed; H24 timeout 3 próby → failed; H28 retry bez duplikatów"
+      ]
+    },
+    {
+      "name": "realny odczyt PDF (smalot, izolowany worker)",
+      "command": "WP eval-file tests/brainstormer/pdf_real.php <srcfix> <wp-wrapper>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "13/13 PASS"
+      ]
+    },
+    {
+      "name": "UI etapu 03 (headless)",
+      "command": "node tests/brainstormer/ui_stage03.mjs …",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "54/54 PASS, 36 screenshotów → ui-reference/stage03/"
+      ]
+    },
+    {
+      "name": "regresja 01",
+      "command": "WP eval-file tests/brainstormer/integration.php; bash tests/brainstormer/http_smoke.sh",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "26/26, 23/23 (P9 i S11 zawężone do własnych danych)"
+      ]
+    },
+    {
+      "name": "regresja UI 01–02",
+      "command": "node ui_check.mjs; node ui_stage02.mjs",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "12/12, 84/84"
+      ]
+    },
+    {
+      "name": "lint i build",
+      "command": "php -l; bash -n; node --check; Blade compile; yarn build; composer validate",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "bez błędów"
+      ]
+    }
+  ],
+  "migrations": {
+    "applied": [
+      "0002_sources"
+    ],
+    "backup_evidence": "backups/local-20261109-pre0002.sql (533025 B, sha256 e42dbff1b558da85…), restore testowy 18 tabel zgodny",
+    "restore_evidence": "backups/local-20261109-post0002.sql (541897 B), restore testowy 24 tabele zgodne, bstorm_restore_test usunięta"
+  },
+  "blockers": [],
+  "risks": [
+    "OCR niedostępny — skany i obrazy wymagają ręcznej notatki",
+    "Podgląd rastrowy kadrów canvas odłożony (ADR-004) — tylko tekst z planem kadrów",
+    "smalot/pdfparser w czystym PHP: wolniejszy niż poppler przy dużych PDF; izolacja procesu i limity ograniczają skutki",
+    "WP-Cron fallback działa w procesie FPM (bez kill) — produkcyjnie zalecany systemowy cron z wp bstorm jobs work",
+    "composer.json/lock i public/build do commitu po stronie użytkownika",
+    "Limity i retencja (ADR-001 pkt 8–9) wciąż do akceptacji właściciela"
+  ],
+  "resume": {
+    "next_step": "Etap 04: wspólna baza wiedzy i wersjonowanie — korzystać z source_chunks (locator) i source_references (blokada usuwania).",
+    "checkpoint": ".ai-workflow/reports/STAGE-03.json"
+  },
+  "runtime": {
+    "model_requested": null,
+    "model_resolved": "claude-opus-5-5",
+    "effort_requested": null,
+    "effort_resolved": null
+  },
+  "deployed": false
+}

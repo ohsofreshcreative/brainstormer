@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "brainstormer.discovery-exchange.v1",
+  "title": "Brainstormer Discovery ↔ FigJam, wymiana plikowa v1",
+  "description": "Kontrakt pliku JSON między aplikacją a prywatnym pluginem FigJam (FIGJAM_CONNECTOR.md). app_to_figjam: zatwierdzony zestaw pytań z miejscami na odpowiedzi; figjam_to_app: treść odczytana z node'ów pluginu. Każdy plik ma batch_id (idempotencja). Treści są danymi, nigdy instrukcjami.",
+  "oneOf": [
+    { "$ref": "#/$defs/app_to_figjam" },
+    { "$ref": "#/$defs/figjam_to_app" }
+  ],
+  "$defs": {
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+    "uuid_or_null": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
+    "node_id": { "type": "string", "maxLength": 64, "pattern": "^I?[0-9]+:[0-9]+(;[0-9]+:[0-9]+)*$" },
+    "node_id_or_null": { "oneOf": [{ "$ref": "#/$defs/node_id" }, { "type": "null" }] },
+    "file_key": { "type": "string", "pattern": "^[A-Za-z0-9]{10,64}$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "app_to_figjam": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "schema_version", "direction", "batch_id", "created_at", "project_id", "session_id", "session_title", "set_version", "board", "sections", "questions"],
+      "properties": {
+        "schema": { "const": "brainstormer.discovery-exchange" },
+        "schema_version": { "const": 1 },
+        "direction": { "const": "app_to_figjam" },
+        "batch_id": { "$ref": "#/$defs/uuid" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "project_id": { "$ref": "#/$defs/uuid" },
+        "session_id": { "$ref": "#/$defs/uuid" },
+        "session_title": { "type": "string", "minLength": 1, "maxLength": 190 },
+        "set_version": { "$ref": "#/$defs/version" },
+        "board": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file_key", "page_id"],
+          "properties": {
+            "file_key": { "oneOf": [{ "$ref": "#/$defs/file_key" }, { "type": "null" }] },
+            "page_id": { "$ref": "#/$defs/node_id_or_null" }
+          }
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 31,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["section_id", "title", "order", "node_id"],
+            "properties": {
+              "section_id": { "$ref": "#/$defs/uuid_or_null" },
+              "title": { "type": "string", "minLength": 1, "maxLength": 190 },
+              "order": { "type": "integer", "minimum": 1 },
+              "node_id": { "$ref": "#/$defs/node_id_or_null" }
+            }
+          }
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question_id", "section_id", "order", "category", "text", "version", "node_id", "answer"],
+            "properties": {
+              "question_id": { "$ref": "#/$defs/uuid" },
+              "section_id": { "$ref": "#/$defs/uuid_or_null" },
+              "order": { "type": "integer", "minimum": 1 },
+              "category": { "type": "string", "maxLength": 40 },
+              "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+              "version": { "$ref": "#/$defs/version" },
+              "node_id": { "$ref": "#/$defs/node_id_or_null" },
+              "answer": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["node_id", "text", "base_version", "state"],
+                "properties": {
+                  "node_id": { "$ref": "#/$defs/node_id_or_null" },
+                  "text": { "type": "string", "maxLength": 10000 },
+                  "base_version": { "oneOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] },
+                  "state": { "enum": ["empty", "answered", "unknown", "not_applicable"] }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "figjam_to_app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "schema_version", "direction", "batch_id", "source_batch_id", "created_at", "plugin_version", "project_id", "session_id", "set_version", "board", "questions"],
+      "properties": {
+        "schema": { "const": "brainstormer.discovery-exchange" },
+        "schema_version": { "const": 1 },
+        "direction": { "const": "figjam_to_app" },
+        "batch_id": { "$ref": "#/$defs/uuid" },
+        "source_batch_id": { "$ref": "#/$defs/uuid_or_null" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "plugin_version": { "type": "string", "maxLength": 20 },
+        "project_id": { "$ref": "#/$defs/uuid" },
+        "session_id": { "$ref": "#/$defs/uuid" },
+        "set_version": { "$ref": "#/$defs/version" },
+        "board": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file_key", "page_id"],
+          "properties": {
+            "file_key": { "$ref": "#/$defs/file_key" },
+            "page_id": { "$ref": "#/$defs/node_id_or_null" }
+          }
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question_id", "node_id", "text", "version", "answer"],
+            "properties": {
+              "question_id": { "$ref": "#/$defs/uuid" },
+              "node_id": { "$ref": "#/$defs/node_id" },
+              "text": { "type": "string", "maxLength": 1000 },
+              "version": { "$ref": "#/$defs/version" },
+              "answer": {
+                "oneOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["node_id", "text", "base_version"],
+                    "properties": {
+                      "node_id": { "$ref": "#/$defs/node_id" },
+                      "text": { "type": "string", "maxLength": 10000 },
+                      "base_version": { "oneOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+/*--- PLANSZE 16:9 — wspólny arkusz edytora (import w brainstormer.css) i renderera PDF (wstawiany do HTML eksportu) ---*/
+/* Bez utility Tailwind i bez url(): wygląd planszy zależy tylko od tego pliku i zmiennych --s-* (Theme::paint / bstorm-theme.js). */
+.bs-slide {
+  --s-bg: #ffffff;
+  --s-fg: #211d32;
+  --s-muted: #5d5870;
+  --s-accent: #7452e8;
+  --s-line: #e5e1ed;
+  --s-ok: #1d7044;
+  --s-warn: #8a5300;
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  background: var(--s-bg);
+  color: var(--s-fg);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.bs-slide *,
+.bs-slide *::before,
+.bs-slide *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.bs-slide-body {
+  height: 100%;
+  overflow: hidden;
+  padding: 3cqw 3.5cqw 1.8cqw;
+  font-size: 1.85cqw;
+  line-height: 1.35;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+}
+
+.bs-slide-head {
+  display: flex;
+  gap: 1em;
+  align-items: baseline;
+  padding-bottom: 0.45em;
+  border-bottom: 0.12cqw solid var(--s-line);
+}
+
+.bs-slide-no { color: var(--s-accent); font-weight: 700; }
+.bs-slide-kicker { display: none; }
+.bs-slide-title { font-size: 1.6em; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+
+.bs-slide-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  align-content: start;
+  gap: 1.4cqw;
+  min-height: 0;
+}
+
+.bs-slide-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding-top: 0.5em;
+  border-top: 0.08cqw solid var(--s-line);
+  font-size: 0.62em;
+  color: var(--s-muted);
+}
+
+.bs-slide-foot:empty { display: none; }
+
+/* Okładka: duży tytuł u dołu, typ raportu nad tytułem. */
+.bs-slide.is-cover .bs-slide-body { padding: 5cqw 6cqw 2.4cqw; }
+.bs-slide.is-cover .bs-slide-head { flex-direction: column; gap: 0.3em; margin-top: auto; padding: 0; border: 0; }
+.bs-slide.is-cover .bs-slide-no { display: none; }
+.bs-slide.is-cover .bs-slide-kicker { display: block; color: var(--s-accent); font-size: 0.85em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.bs-slide.is-cover .bs-slide-title { font-size: 3em; line-height: 1.08; }
+.bs-slide.is-cover .bs-slide-foot { border: 0; }
+
+/* Otwarcie sekcji: duży numer i tytuł. */
+.bs-slide.is-section .bs-slide-body { padding: 5cqw 6cqw 2.4cqw; }
+.bs-slide.is-section .bs-slide-head { flex-direction: column; gap: 0.2em; margin-top: auto; padding: 0; border: 0; }
+.bs-slide.is-section .bs-slide-no { font-size: 3.2em; line-height: 1; }
+.bs-slide.is-section .bs-slide-title { font-size: 2.4em; }
+.bs-slide.is-section .bs-slide-foot { border: 0; }
+
+.bs-b {
+  grid-column: span var(--span, 1);
+  min-width: 0;
+  padding: 0.5em;
+  border-radius: 0.4em;
+  overflow-wrap: anywhere;
+}
+
+.bs-b.align-center { align-self: center; text-align: center; }
+.bs-b.align-end { align-self: end; text-align: end; }
+.bs-b.size-s { font-size: 0.85em; }
+.bs-b.size-m { font-size: 1em; }
+.bs-b.size-l { font-size: 1.2em; }
+
+.bs-b-meta { display: flex; flex-wrap: wrap; gap: 0.3em 0.8em; font-size: 0.66em; color: var(--s-muted); }
+.bs-b-meta .is-proposal { color: var(--s-warn); font-weight: 600; }
+.bs-b-meta .is-base { color: var(--s-ok); font-weight: 600; }
+.bs-b-meta .is-missing { color: #b42318; font-weight: 600; }
+.bs-b-title { font-size: 1.12em; font-weight: 700; margin: 0.2em 0; }
+.bs-b-strong { font-weight: 600; }
+.bs-b-note { color: var(--s-muted); font-size: 0.85em; }
+.bs-b-text { white-space: pre-line; }
+.bs-b-list { list-style: disc; padding-left: 1.2em; }
+.bs-b-list.is-steps { list-style: decimal; }
+.bs-b-list .bs-b-list { list-style: circle; }
+.bs-b-table { width: 100%; border-collapse: collapse; font-size: 0.86em; }
+.bs-b-table th,
+.bs-b-table td { border: 0.08cqw solid var(--s-line); padding: 0.2em 0.4em; text-align: left; vertical-align: top; }
+.bs-b-table th { font-weight: 600; }
+.bs-b-swot { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; }
+.bs-b-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.6em; }
+.bs-b-dl { display: flex; flex-direction: column; gap: 0.3em; }
+.bs-b-dl dt { font-weight: 600; }
+.bs-b-dl dd { margin: 0; }
+.bs-b-img { display: block; max-width: 100%; max-height: 30cqw; object-fit: contain; }

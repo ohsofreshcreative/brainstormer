@@ -1,0 +1,81 @@
+{
+ "unsplit": {
+  "dom_exit": 0,
+  "dom_seconds": 0.24,
+  "dom_peak_rss_bytes": 97107968,
+  "report": {
+   "slides": [
+    {
+     "id": "cover",
+     "overflow_px": 0
+    },
+    {
+     "id": "content-img",
+     "overflow_px": 0
+    },
+    {
+     "id": "table-1",
+     "overflow_px": 742
+    }
+   ],
+   "fonts_loaded": [
+    "InterLocal:400",
+    "InterLocal:700",
+    "InterLocal:400",
+    "InterLocal:700"
+   ]
+  },
+  "overflowing_slides": [
+   {
+    "id": "table-1",
+    "overflow_px": 742
+   }
+  ],
+  "export_allowed": false
+ },
+ "split": {
+  "dom_exit": 0,
+  "dom_seconds": 0.2,
+  "dom_peak_rss_bytes": 97320960,
+  "report": {
+   "slides": [
+    {
+     "id": "cover",
+     "overflow_px": 0
+    },
+    {
+     "id": "content-img",
+     "overflow_px": 0
+    },
+    {
+     "id": "table-1",
+     "overflow_px": 0
+    },
+    {
+     "id": "table-2",
+     "overflow_px": 0
+    },
+    {
+     "id": "table-3",
+     "overflow_px": 0
+    },
+    {
+     "id": "table-4",
+     "overflow_px": 0
+    }
+   ],
+   "fonts_loaded": [
+    "InterLocal:400",
+    "InterLocal:700",
+    "InterLocal:400",
+    "InterLocal:700"
+   ]
+  },
+  "overflowing_slides": [],
+  "export_allowed": true,
+  "pdf_exit": 0,
+  "pdf_seconds": 0.21,
+  "pdf_peak_rss_bytes": 109658112,
+  "pdf": "/private/tmp/claude-501/-Users-Arek-Websites-brainstormer-app-public-wp-content-themes-brainstormer/26e7af72-f146-4423-b8a3-93242329e04d/scratchpad/pdf-out/trial-split.pdf"
+ }
+}

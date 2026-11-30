@@ -1,0 +1,288 @@
+{
+  "stage_id": "12",
+  "status": "done",
+  "scope": "local",
+  "live_status": "not_verified",
+  "live_breakdown": [
+    "ai",
+    "figjam"
+  ],
+  "date": "2026-11-10",
+  "environment": {
+    "url": "http://brainstormer.local/brainstormer/",
+    "db": "local (MySQL 8.4), migracja 0009",
+    "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+    "git_head": "513488a (zmiany niezacommitowane)",
+    "browser_for_tests": "chrome-headless-shell 158.0.8127.18 (Playwright 1254), playwright-core 1.65.0",
+    "pdf_renderer": "Node 26 + playwright-core 1.65.0 + chrome-headless-shell 158.0.8127.18 (resources/pdf/renderer.json)",
+    "services_note": "Strona Brainstormer była zatrzymana w Local; za zgodą operatora („dawaj dalej”) mysqld, php-fpm i nginx tej strony uruchomiono w tle z jej konfiguracji Local",
+    "test_dataset": "syntetyczne: projekty TEST-* (sprzątane po testach), konta bstorm_test_*"
+  },
+  "summary": "Szablony UX/marketing (4 presety bez treści klienta), dziedziczenie tła szablon→projekt→dokument→plansza z osobnymi slotami okładka/sekcja i treść; kolor, gradient, obraz z prywatnej biblioteki (cover/contain, focal, overlay), kontrast WCAG; zmiana globalna z podglądem zakresu, zachowaniem wyjątków i resetem; prywatne assety przypinane do rewizji. Eksport PDF ze wskazanej rewizji przez izolowany renderer ADR-003 (1 plansza = 1 strona 960×540 pt, Inter, overflow blokuje), job z postępem, anuluj/ponów, SHA-256, prywatnym pobraniem i retencją 14 dni.",
+  "changed_files": [
+    "app/Brainstormer/Database/Migrations/M0009Themes.php (nowy)",
+    "app/Brainstormer/Database/Migrator.php",
+    "app/Brainstormer/Export/ExportError.php (nowy)",
+    "app/Brainstormer/Export/ExportHtml.php (nowy)",
+    "app/Brainstormer/Export/ExportJobHandler.php (nowy)",
+    "app/Brainstormer/Export/ExportService.php (nowy)",
+    "app/Brainstormer/Export/PdfInspector.php (nowy)",
+    "app/Brainstormer/Export/Renderer.php (nowy)",
+    "app/Brainstormer/Http/ExportController.php (nowy)",
+    "app/Brainstormer/Http/ThemeController.php (nowy)",
+    "app/Brainstormer/Http/ProjectsController.php",
+    "app/Brainstormer/Http/Router.php",
+    "app/Brainstormer/Http/StrategyController.php",
+    "app/Brainstormer/Jobs/Worker.php",
+    "app/Brainstormer/Console/BstormCommand.php",
+    "app/Brainstormer/Ai/SchemaValidator.php",
+    "app/Brainstormer/Strategy/AssetService.php (nowy)",
+    "app/Brainstormer/Strategy/ProjectThemeService.php (nowy)",
+    "app/Brainstormer/Strategy/Theme.php (nowy)",
+    "app/Brainstormer/Strategy/EditorService.php",
+    "app/Brainstormer/Strategy/SlideRenderer.php",
+    "app/Brainstormer/Support/Navigation.php",
+    "resources/ai/schemas/ux_strategy.v1.json",
+    "resources/ai/schemas/marketing_strategy.v1.json",
+    "resources/ai/schemas/page_edit.v1.json",
+    "resources/strategy/schemas/page_block.v1.json",
+    "resources/strategy/themes/{ux-studio,ux-light,marketing-studio,marketing-light}.json (nowe)",
+    "resources/pdf/render.mjs (nowy)",
+    "resources/pdf/renderer.json (nowy)",
+    "resources/fonts/inter/ (woff2 OFL)",
+    "resources/css/brainstormer.css",
+    "resources/css/bstorm-slide.css",
+    "resources/js/brainstormer.js",
+    "resources/js/bstorm-editor.js",
+    "resources/js/bstorm-theme.js",
+    "resources/views/brainstormer/strategy/{export,themes,themes-picker,editor,document}.blade.php",
+    "resources/views/brainstormer/strategy/partials/theme-slot.blade.php (nowy)",
+    "package.json, yarn.lock (playwright-core 1.65.0 dev)",
+    "public/build/** (yarn build)",
+    "tests/brainstormer/{export_integration.php,http_export.sh,ui_stage12.mjs,pdf_pages.mjs,theme_parity.mjs} (nowe)",
+    "tests/brainstormer/cleanup_test_projects.php",
+    ".ai-workflow/PDF_EXPORT_GUIDE.md (nowy)",
+    ".ai-workflow/{ADR-003-PDF,DATA_MODEL,EDITOR_GUIDE,TEST_COMMANDS,PROGRESS}.md",
+    ".ai-workflow/samples/stage12/, .ai-workflow/ui-reference/stage12/",
+    "app/Brainstormer/Support/Navigation.php"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "status": "PASS",
+      "evidence": [
+        "Dziedziczenie szablon→projekt→dokument→plansza, osobne sloty cover/content (integracja T1–T10, macierz color/gradient/image × cover/contain × focal × overlay)",
+        "Zmiana globalna: podgląd zakresu „zmieni się N z M”, oznaczone miniatury, wyjątki zachowane, lock 409, reset przywraca dziedziczenie (UI D1–D4, S1–S3; HTTP H1–H8)",
+        "Kontrast w najgorszym punkcie tła, PHP=JS (T11), ostrzeżenie „za niski” (UI D2)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C2",
+      "status": "PASS",
+      "evidence": [
+        "Snapshot wskazanej rewizji: liczba/kolejność stron = widoczne plansze, ukryte pominięte, starsza rewizja eksportowana poprawnie (E1–E4, E8)",
+        "Strony 960×540 pt, fonty tylko Inter, polskie znaki i tytuły w tekście PDF (PdfInspector, E5–E10)",
+        "Wizualny przegląd 23 stron UX i 26 marketingowych (rastry ui-reference/stage12, próbki samples/stage12); błąd pustego budżetu wykryty i naprawiony (E10c)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C3",
+      "status": "PASS",
+      "evidence": [
+        "Overflow > 1 px → failed/overflow z listą plansz i linkiem do edytora, bez pliku (E11, UI E5–E6)",
+        "Brak fontu → font_missing, brak/zmieniony asset → asset_missing, timeout i zawieszony renderer → renderer_timeout z SIGKILL, zła wersja → renderer_version, niekompletny blok 422 (E12–E16b)",
+        "Status succeeded tylko po weryfikacji PDF (pdf_invalid inaczej); brak skalowania fontu i ucinania"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C4",
+      "status": "PASS",
+      "evidence": [
+        "Assety i PDF w prywatnym storage poza webroot, 0440; pobranie tylko dla członków, IDOR ×6 → 404, nagłówki no-store/nosniff/CSP sandbox/SHA (HTTP E1–E16)",
+        "Renderer: listener lokalny 0 połączeń, http(s)/file:// zablokowane, JS strony nie wykonany, env bez sekretów (S1–S5, X1)",
+        "Upload SVG/PHP-jako-obraz odrzucony; asset obcego projektu → 422/404 (A1–A3, H9–H14)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G1",
+      "status": "PASS",
+      "evidence": [
+        "Zmiany tylko w motywie Brainstormer; bez commitów, pushu, deployu i aktywacji integracji; HUNTER/Guesstimate/Fill Me In/Christie i źródła referencji nietknięte"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G2",
+      "status": "PASS",
+      "evidence": [
+        "CSRF 403 (szablony, upload, eksport, anuluj/ponów); viewer bez zapisu (R1, HTTP); IDOR projektów i job/export UUID → 404; XSS w treści i kolorach escapowany/odrzucony (E5, H7)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G3",
+      "status": "PASS",
+      "evidence": [
+        "Migracja 0009 (assets, project_themes, exports) po backupie local-20261110-1145-pre-0009.sql (poza repo) i odtworzeniu na osobnej bazie testowej — checksumy 38 tabel zgodne; bez resetów DB/Git"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G4",
+      "status": "PASS",
+      "evidence": [
+        "Treść dokumentów i materiałów traktowana jako dane: HTML tylko serwerowy z escapowaniem, CSP default-src 'none', brak HTML/JS/URL od klienta; dane testowe syntetyczne, bez treści i logotypów Vakpol"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G5",
+      "status": "PASS",
+      "evidence": [
+        "php -l, node --check, yarn build OK; integracja 43/43, HTTP 36/36, UI 22/22; regresja wszystkich etapów — patrz tests"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G6",
+      "status": "PASS",
+      "evidence": [
+        "ui_stage12 22/22: klawiatura (K1, E2), focus, role=status, 1440/1024/768/375 bez poziomego scrolla; zrzuty ui-reference/stage12/"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G7",
+      "status": "PASS",
+      "evidence": [
+        "Stany eksportu z bazy (kolejka/w trakcie z progress/gotowy/błąd/anulowany/wygasły), jawne kody błędów; „Gotowy” wyłącznie po weryfikacji PDF; logi bez treści dokumentów"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G8",
+      "status": "PASS",
+      "evidence": [
+        "STAGE-12.md i .json zgodne; PDF_EXPORT_GUIDE.md; ADR-003 (przypięcie), DATA_MODEL, EDITOR_GUIDE, TEST_COMMANDS, PROGRESS"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G9",
+      "status": "PASS",
+      "evidence": [
+        "Etap 11 done; blocker live 07 nie dotyczy 12; renderer lokalny bez sieci; AI tylko FIXTURE; dane syntetyczne TEST-S12*/TEST-S11H*"
+      ],
+      "reason": null
+    }
+  ],
+  "tests": [
+    {
+      "name": "integracja etapu 12 (tła, assety, eksport, izolacja)",
+      "command": "WP eval-file tests/brainstormer/export_integration.php <katalog>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "43/43 PASS"
+      ]
+    },
+    {
+      "name": "HTTP etapu 12",
+      "command": "bash tests/brainstormer/http_export.sh <konta> <scratch>/h12 <wrapper WP-CLI>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "SUMMARY pass=36 fail=0"
+      ]
+    },
+    {
+      "name": "UI etapu 12 (headless)",
+      "command": "node tests/brainstormer/ui_stage12.mjs …",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "22 PASS, 0 FAIL"
+      ]
+    },
+    {
+      "name": "przegląd wizualny stron PDF",
+      "command": "node tests/brainstormer/pdf_pages.mjs …",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "UX 23 / marketing 26 stron, ui-reference/stage12/sheet-*.png, pdf-*/page-*.png"
+      ]
+    },
+    {
+      "name": "build i składnia",
+      "command": "yarn build; php -l; node --check",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "OK"
+      ]
+    },
+    {
+      "name": "regresja etapów 01–12",
+      "command": "bash <scratch>/regress.sh",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "38 zestawów etapów 01–12: 36 exit 0 w pierwszym przebiegu; ui_stage02 V1 (viewer widział globalne „Szablony”) → menu Szablony ograniczone do prawa edycji, ponownie PASS; strategy_ux D5 — pozostałość danych testowych z ręcznego przebiegu, na czystej bazie 41/41 PASS; po poprawce ponownie http_export 36/36 i ui_stage12 22/22"
+      ]
+    }
+  ],
+  "migrations": {
+    "applied": [
+      "0009 (assets, project_themes, exports)"
+    ],
+    "backup_evidence": "/Users/Arek/Websites/brainstormer/backups/local-20261110-1145-pre-0009.sql (poza repo)",
+    "restore_evidence": "odtworzenie na osobnej bazie testowej, checksumy 38 tabel zgodne z produkcyjną lokalną; baza testowa usunięta"
+  },
+  "blockers": [
+    {
+      "scope": "ai_live",
+      "reason": "AI live nieskonfigurowane; nie dotyczy etapu 12.",
+      "required_action": "Operator (AI_CONTRACT §2)"
+    },
+    {
+      "scope": "figjam_live",
+      "reason": "Blocker z etapu 07; nie dotyczy etapu 12.",
+      "required_action": "Operator (etap 07)"
+    }
+  ],
+  "risks": [
+    "Ustawienia projektu (project_themes) nie są wersjonowane w rewizji dokumentu — do eksportu trafiają przez zamrożony snapshot; restore rewizji nie przywraca starego szablonu projektu.",
+    "Luminancja obrazu przybliżona (siatka 24×24) — kontrast na zróżnicowanych zdjęciach potwierdzać wzrokowo.",
+    "Binarka chrome-headless-shell z cache Playwright użytkownika — na serwerze zainstalować rewizję 1254 lub ustawić BSTORM_CHROME_BIN (inaczej jawny renderer_unavailable/renderer_version).",
+    "Brak automatycznego dzielenia tabel na plansze „(cd.)” — overflow blokuje eksport do ręcznego podziału.",
+    "Joby podejmowane także przez WP-Cron (co minutę) — na produkcji zalecany systemowy cron + wp bstorm jobs work.",
+    "Usługi strony (mysqld/php-fpm/nginx) uruchomione w tej sesji ręcznie w tle, poza Local — po restarcie komputera uruchomić stronę w Local."
+  ],
+  "fixed_during_stage": [
+    "SlideRenderer::money: strrev na NBSP psuł UTF-8 → puste wiersze budżetu w PDF i edytorze (parzystość PHP↔JS, E10c).",
+    "Nieużywana waga fontu 500 traktowana jako brak fontu.",
+    "Edytor: wybór obrazu bez pliku nie pokazywał uploadu (szkic strony); przestarzałe domknięcia w formularzu tła i „Zastosuj do dokumentu”.",
+    "Podwójny komunikat flash na stronach Szablony/Eksport; odmiana „1 planszy”.",
+    "Globalna pozycja menu „Szablony” tylko dla ról z prawem edycji (kontrakt etapu 02); viewer ma w projekcie zakładkę Szablony tylko do odczytu."
+  ],
+  "resume": {
+    "next_step": "Etap 13 — QA, stabilizacja i przekazanie",
+    "checkpoint": ".ai-workflow/reports/STAGE-12.json"
+  },
+  "runtime": {
+    "ai_mode": "fixture",
+    "external_calls": 0
+  },
+  "deployed": false
+}

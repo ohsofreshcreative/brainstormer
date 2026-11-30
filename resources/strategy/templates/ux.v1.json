@@ -1,0 +1,75 @@
+{
+  "id": "ux",
+  "version": 1,
+  "document_type": "ux",
+  "label": "UX Strategy",
+  "schema": "bstorm.page_block.v1",
+  "format": "16:9",
+  "reference": "REFERENCE_MAPPING.md — szablon UX (Vakpol: mapowanie treści, bez danych klienta)",
+  "sections": [
+    {
+      "key": "summary",
+      "title": "Podsumowanie",
+      "purpose": "Najważniejsze wnioski raportu i decyzje do podjęcia — tylko na podstawie zatwierdzonej wiedzy.",
+      "blocks": ["text", "list", "card"],
+      "categories": ["company", "goals", "audience", "competition", "swot", "positioning", "value"]
+    },
+    {
+      "key": "goals",
+      "title": "Cele, metoda i źródła",
+      "purpose": "Cel strony i zadania użytkownika, użyta metoda (Discovery, materiały, synteza) oraz źródła i ich ograniczenia.",
+      "blocks": ["text", "list", "table"],
+      "categories": ["goals", "company"],
+      "deterministic": true
+    },
+    {
+      "key": "personas",
+      "title": "Persony i potrzeby",
+      "purpose": "Persony zadaniowe i potrzeby odbiorców. Persona z hipotez jest proto-personą, nie wynikiem badań.",
+      "blocks": ["persona", "list", "card", "text"],
+      "categories": ["audience", "value"]
+    },
+    {
+      "key": "insights",
+      "title": "Insighty i SWOT",
+      "purpose": "Insighty i konsekwencje zatwierdzonej bazy SWOT dla doświadczenia użytkownika; benchmark użyteczności konkurencji.",
+      "blocks": ["swot", "card", "list", "text", "table"],
+      "categories": ["swot", "competition", "positioning"]
+    },
+    {
+      "key": "journey",
+      "title": "Customer journey",
+      "purpose": "Etapy, działania, emocje, bariery i szanse odbiorcy — w kontrolowanym bloku journey.",
+      "blocks": ["journey", "text", "list"],
+      "categories": ["audience", "value"]
+    },
+    {
+      "key": "ia",
+      "title": "Architektura informacji",
+      "purpose": "Sitemap, nawigacja i typy stron wynikające z oferty — w kontrolowanym bloku drzewa ia.",
+      "blocks": ["ia", "table", "list", "text"],
+      "categories": ["company", "value", "positioning"]
+    },
+    {
+      "key": "user_flows",
+      "title": "User flows",
+      "purpose": "Kluczowe ścieżki zadań użytkownika krok po kroku.",
+      "blocks": ["flow", "list", "text"],
+      "categories": ["audience", "company"]
+    },
+    {
+      "key": "recommendations",
+      "title": "Rekomendacje i priorytety",
+      "purpose": "Rekomendacje UX — każda z uzasadnieniem, priorytetem i celem pomiaru.",
+      "blocks": ["recommendation", "table", "text"],
+      "categories": ["company", "goals", "audience", "competition", "swot", "positioning", "value"]
+    },
+    {
+      "key": "measurement",
+      "title": "Pomiar i kolejne kroki",
+      "purpose": "Mierniki sukcesu, baseline (lub jawny brak baseline) i kolejne kroki.",
+      "blocks": ["table", "list", "text"],
+      "categories": ["goals"]
+    }
+  ]
+}

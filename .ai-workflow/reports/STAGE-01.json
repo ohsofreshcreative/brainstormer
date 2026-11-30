@@ -1,0 +1,319 @@
+{
+  "stage_id": "01",
+  "status": "done",
+  "scope": "local",
+  "live_status": "not_configured",
+  "live_breakdown": {
+    "figjam": "not_verified",
+    "ai": "not_configured",
+    "christie_api": "not_available"
+  },
+  "date": "2026-11-09",
+  "environment": {
+    "url": "http://brainstormer.local/brainstormer/",
+    "db": "local (MySQL 8.4.0), tabele wp_bstorm_*",
+    "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+    "git_head": "513488a (zmiany niezacommitowane)",
+    "browser_for_tests": "chrome-headless-shell 158.0.8127.18 (Playwright cache 1254), playwright-core 1.65.0 poza repo",
+    "test_dataset": "syntetyczne: konta bstorm_test_*, projekty TEST-P1/P2 (usunięte), fixture raportów w scratch"
+  },
+  "summary": "Uruchomiono fundament Brainstormer w motywie Sage: namespace App\\Brainstormer, routing /brainstormer/ (logowanie, Postęp), REST brainstormer/v1, migrator addytywny 0001 (6 tabel wp_bstorm_*), role bstorm_admin/strategist/viewer + ProjectPolicy, konta testowe z hasłami poza repo, trwały panel postępu 00–13 zasilany importem raportów przez operatora. Testy: integracyjne 26/26, HTTP 23/23 (po poprawce wylogowania), UI headless 12/12, migracje ponownie uruchomione i backup/restore przed i po migracji zgodne. Wykryto i naprawiono też fałszywą flagę 'stale' dla etapów bez raportu.",
+  "changed_files": [
+    "functions.php",
+    "app/Brainstormer/BrainstormerServiceProvider.php",
+    "app/Brainstormer/Support/Config.php",
+    "app/Brainstormer/Support/Tables.php",
+    "app/Brainstormer/Database/Migration.php",
+    "app/Brainstormer/Database/Migrator.php",
+    "app/Brainstormer/Database/Migrations/M0001Foundation.php",
+    "app/Brainstormer/Auth/Roles.php",
+    "app/Brainstormer/Auth/ProjectPolicy.php",
+    "app/Brainstormer/Progress/Stages.php",
+    "app/Brainstormer/Progress/ReportReader.php",
+    "app/Brainstormer/Progress/ProgressRepository.php",
+    "app/Brainstormer/Progress/ProgressView.php",
+    "app/Brainstormer/Http/Router.php",
+    "app/Brainstormer/Http/ProgressRestController.php",
+    "app/Brainstormer/Console/BstormCommand.php",
+    "resources/views/brainstormer/layouts/app.blade.php",
+    "resources/views/brainstormer/login.blade.php",
+    "resources/views/brainstormer/progress.blade.php",
+    "resources/views/brainstormer/message.blade.php",
+    "tests/brainstormer/integration.php",
+    "tests/brainstormer/make_fixtures.php",
+    "tests/brainstormer/http_smoke.sh",
+    "tests/brainstormer/ui_check.mjs",
+    ".ai-workflow/RUNTIME_BINDING.md",
+    ".ai-workflow/DATA_MODEL.md",
+    ".ai-workflow/TEST_COMMANDS.md",
+    ".ai-workflow/ADR-001-ENVIRONMENT.md",
+    ".ai-workflow/ADR-003-PDF.md",
+    ".ai-workflow/PROGRESS.md",
+    ".ai-workflow/reports/STAGE-01.md",
+    ".ai-workflow/reports/STAGE-01.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "status": "PASS",
+      "evidence": [
+        "RUNTIME_BINDING.md: brainstormer.local, DB local, własne .git motywu",
+        "prywatny katalog i backupy poza webrootem i Git",
+        "strona WWW, /wp-json/, wp-login.php = 200 (bez regresji)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C2",
+      "status": "PASS",
+      "evidence": [
+        "integration R1–R4, P1–P9 PASS",
+        "http S3–S5, S13–S18, S20 (401/403/CSRF) PASS",
+        "S16: viewer nie zmienił last_import",
+        "CLI import bez capability odrzucony"
+      ],
+      "reason": null
+    },
+    {
+      "id": "C3",
+      "status": "PASS",
+      "evidence": [
+        "S9: 14 etapów w panelu",
+        "S22: 00 done, 13 pending po imporcie",
+        "ponowne migrate i nowy proces: stan zachowany",
+        "restore dumpu po migracji: 00=done, CHECKSUM stage_progress zgodny"
+      ],
+      "reason": "restart = nowe procesy PHP/CLI i odtworzenie z backupu; usługa MySQL nie była restartowana (wymagałaby GUI Local)"
+    },
+    {
+      "id": "G1",
+      "status": "PASS",
+      "evidence": [
+        "zmiany tylko w repo motywu Brainstormer, app/bstorm-private i backups/",
+        "baza testowa bstorm_restore_test usunięta",
+        "brak commit/push/deploy"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G2",
+      "status": "PASS",
+      "evidence": [
+        "Router: login + bstorm_access na każdym widoku; POST import: manage_progress + nonce",
+        "REST permission_callback 401/403",
+        "testy negatywne S3–S5, S13–S15, S17, S18, S20; P2 IDOR"
+      ],
+      "reason": "brak jobs w tym etapie"
+    },
+    {
+      "id": "G3",
+      "status": "PASS",
+      "evidence": [
+        "backup pre0001 + restore test (checksum zgodny)",
+        "migrate 3× — kolejne no-op, statusy nienadpisane",
+        "backup post0001 + restore test (6 tabel, dane zgodne)",
+        "import w transakcji (ROLLBACK przy błędzie)"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G4",
+      "status": "PASS",
+      "evidence": [
+        "walidacja raportów: limit 512 KiB, głębokość JSON, realpath w katalogu, sanitize_textarea_field (V2–V11)",
+        "hasła testowe tylko w pliku 600 poza repo; skan repo bez haseł",
+        "nagłówki X-Frame-Options/nosniff/noindex"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G5",
+      "status": "PASS",
+      "evidence": [
+        "php -l 63/63",
+        "integration 26/26",
+        "http_smoke 23/23",
+        "ui_check 12/12",
+        "regresja WWW 200"
+      ],
+      "reason": "yarn build NOT_RUN — polityka AGENTS.md; etap nie zmienia resources/css|js. Pierwszy smoke 22/23 (wylogowanie) naprawiony i powtórzony"
+    },
+    {
+      "id": "G6",
+      "status": "PASS",
+      "evidence": [
+        "ui_check: logowanie klawiaturą, skip link, fokus main, 1440/1280/768/390 bez poziomego scrolla",
+        "stany: brak importu (komunikat), błąd importu, raport niepoprawny (alert), brak konfiguracji (503) w kodzie widoków"
+      ],
+      "reason": "brak screenshotów (polityka użytkownika); stany empty/unconfigured nie były wywołane w przeglądarce; stylowanie powłoki w etapie 02"
+    },
+    {
+      "id": "G7",
+      "status": "PASS",
+      "evidence": [
+        "status wyłącznie z trwałego importu raportu; brak raportu = pending; invalid nigdy done",
+        "S11: brak procentów",
+        "flaga 'plik zmienił się od importu'"
+      ],
+      "reason": null
+    },
+    {
+      "id": "G8",
+      "status": "PASS",
+      "evidence": [
+        "STAGE-01.md/json zgodne",
+        "PROGRESS.md zaktualizowany",
+        "raport walidowany importerem aplikacji"
+      ],
+      "reason": "model/effort dziedziczone z Christie"
+    },
+    {
+      "id": "G9",
+      "status": "PASS",
+      "evidence": [
+        "STAGE-00 done (zaimportowany jako done)",
+        "bez rozpoczęcia 02, bez integracji z Christie API ani live"
+      ],
+      "reason": null
+    }
+  ],
+  "tests": [
+    {
+      "name": "php lint",
+      "command": "php -l (63 pliki app/config/tests/functions.php/index.php)",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "fails=0"
+      ]
+    },
+    {
+      "name": "backup + restore przed migracją",
+      "command": "mysqldump … local > backups/local-20261109-pre0001.sql; restore do bstorm_restore_test; CHECKSUM TABLE",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "12/12 tabel, wp_options i wp_users zgodne"
+      ]
+    },
+    {
+      "name": "migracje i ponowne uruchomienie",
+      "command": "wp bstorm migrate (3×)",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "1×: 0001_foundation; 2×/3×: brak nowych"
+      ]
+    },
+    {
+      "name": "backup + restore po migracji",
+      "command": "mysqldump … > backups/local-20261109-post0001.sql; restore do bstorm_restore_test",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "6 tabel wp_bstorm_*, 00=done, checksum stage_progress zgodny"
+      ]
+    },
+    {
+      "name": "testy integracyjne",
+      "command": "wp eval-file tests/brainstormer/integration.php <scratch>/fixtures/reports",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "26/26"
+      ]
+    },
+    {
+      "name": "smoke HTTP (przebieg 1)",
+      "command": "bash tests/brainstormer/http_smoke.sh …",
+      "exit_code": 1,
+      "mode": "local",
+      "status": "FAIL",
+      "evidence": [
+        "22/23 — S23 wylogowanie: podwójnie escapowany link"
+      ]
+    },
+    {
+      "name": "smoke HTTP (po poprawce)",
+      "command": "bash tests/brainstormer/http_smoke.sh …",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "23/23"
+      ]
+    },
+    {
+      "name": "UI headless",
+      "command": "node tests/brainstormer/ui_check.mjs <playwright-core> <chrome-headless-shell 158> <konta>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "12/12"
+      ]
+    },
+    {
+      "name": "regresja WWW",
+      "command": "curl / , /wp-json/ , /wp-login.php",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "200/200/200"
+      ]
+    },
+    {
+      "name": "flaga 'plik zmienił się od importu'",
+      "command": "wp bstorm progress show; modyfikacja STAGE-01.json; import --user=bstorm_test_operator",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "przed poprawką: etapy bez raportu fałszywie 'stale' (null zapisany jako '' przez wpdb->prepare)",
+        "po poprawce: pending=nie, zmieniony plik=tak, po imporcie=nie; integration 26/26 i http 23/23 powtórzone"
+      ]
+    },
+    {
+      "name": "yarn build",
+      "command": "yarn build",
+      "exit_code": null,
+      "mode": "local",
+      "status": "NOT_RUN",
+      "evidence": [
+        "polityka AGENTS.md; brak zmian w resources/css|js"
+      ]
+    }
+  ],
+  "migrations": {
+    "applied": [
+      "0001_foundation"
+    ],
+    "backup_evidence": "backups/local-20261109-pre0001.sql (sha256 0577e32f50a28988…) i local-20261109-post0001.sql, poza repo, chmod 600",
+    "restore_evidence": "oba dumpy odtworzone w bstorm_restore_test, sumy CHECKSUM zgodne, baza testowa usunięta"
+  },
+  "blockers": [],
+  "risks": [
+    "Interpretacja: agent uruchamia własne komendy WP-CLI `wp bstorm …` (nie Acorn/build) — do akceptacji przez właściciela (ADR-001)",
+    "Zależności etapów 02–10, 12, 13 przyjęte domyślnie (00→13); potwierdzone tylko 01←00 i 11←09,10",
+    "Powłoka bez stylów do etapu 02 (yarn build po stronie użytkownika)",
+    "Binarka chrome-headless-shell w cache Playwright zmienia się (1248→1254) — przypiąć w 12",
+    "Konta testowe istnieją w lokalnej bazie; `wp bstorm test-accounts` rotuje hasła"
+  ],
+  "resume": {
+    "next_step": "Etap 02: design system i workspace — Vite entry dla powłoki /brainstormer (bez CSS strony WWW), tokeny z DESIGN_SYSTEM, sidebar; po zmianach użytkownik uruchamia yarn build.",
+    "checkpoint": ".ai-workflow/reports/STAGE-01.json"
+  },
+  "runtime": {
+    "model_requested": null,
+    "model_resolved": "claude-opus-5-5",
+    "effort_requested": null,
+    "effort_resolved": null
+  },
+  "deployed": false
+}

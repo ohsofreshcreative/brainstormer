@@ -1,0 +1,263 @@
+{
+ "stage_id": "08",
+ "status": "done",
+ "scope": "local",
+ "live_status": "not_verified",
+ "live_breakdown": [
+  "figjam",
+  "ai",
+  "christie_api"
+ ],
+ "date": "2026-11-10",
+ "environment": {
+  "url": "http://brainstormer.local/brainstormer/",
+  "db": "local (MySQL 8.4.0), migracja 0007_synthesis",
+  "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+  "git_head": "513488a (zmiany niezacommitowane)",
+  "browser_for_tests": "chrome-headless-shell (Playwright cache 1254), playwright-core poza repo",
+  "test_dataset": "syntetyczne: projekty TEST-S08* (usunięte po testach), konta bstorm_test_*; odpowiedź FigJam symulowana wierszem importu (bez Figmy), bez AI"
+ },
+ "summary": "Synteza Discovery: lokalna, ekstrakcyjna synteza odpowiedzi (ręcznych, skopiowanych i z importu FigJam) w propozycje wiedzy — fakty, hipotezy, braki, sprzeczności i pytania uzupełniające — z pochodzeniem (sesja, pytanie, wersja odpowiedzi, node FigJam). Przegląd per wpis i zbiorczy (edycja z wersją, akceptacja tworząca i zatwierdzająca rewizję wiedzy, idempotentna, z kontrolą base_revision; odrzucenie). Snapshot do strategii: tylko zatwierdzona wiedza + przypięta lista braków i sprzeczności z SHA-256. Odpowiedzi Discovery nie są modyfikowane. Działa bez FigJam; status live FigJam jawny (niezweryfikowany, blocker z etapu 07).",
+ "changed_files": [
+  "app/Brainstormer/Database/Migrations/M0007Synthesis.php (nowy)",
+  "app/Brainstormer/Database/Migrator.php",
+  "app/Brainstormer/Synthesis/SynthesisService.php (nowy)",
+  "app/Brainstormer/Synthesis/ReviewService.php (nowy)",
+  "app/Brainstormer/Synthesis/StrategySnapshot.php (nowy)",
+  "app/Brainstormer/Http/SynthesisController.php (nowy)",
+  "app/Brainstormer/Http/ProjectsController.php",
+  "app/Brainstormer/Http/KnowledgeController.php",
+  "app/Brainstormer/Knowledge/SourceRefs.php",
+  "app/Brainstormer/Knowledge/KnowledgeService.php",
+  "app/Brainstormer/Support/ActivityLabels.php",
+  "resources/views/brainstormer/synthesis/index.blade.php (nowy)",
+  "resources/views/brainstormer/synthesis/run.blade.php (nowy)",
+  "resources/views/brainstormer/synthesis/edit.blade.php (nowy)",
+  "resources/views/brainstormer/knowledge/snapshot.blade.php",
+  "resources/views/brainstormer/knowledge/snapshots.blade.php",
+  "resources/views/brainstormer/knowledge/show.blade.php",
+  "resources/views/components/bstorm/status.blade.php",
+  "tests/brainstormer/synthesis_integration.php (nowy)",
+  "tests/brainstormer/synthesis_fixture.php (nowy)",
+  "tests/brainstormer/http_synthesis.sh (nowy)",
+  "tests/brainstormer/ui_stage08.mjs (nowy)",
+  "tests/brainstormer/cleanup_test_projects.php",
+  ".ai-workflow/SYNTHESIS.md (nowy)",
+  ".ai-workflow/DATA_MODEL.md",
+  ".ai-workflow/KNOWLEDGE_SCHEMA.md",
+  ".ai-workflow/TEST_COMMANDS.md",
+  ".ai-workflow/PROGRESS.md",
+  ".ai-workflow/reports/STAGE-08.md",
+  ".ai-workflow/reports/STAGE-08.json",
+  ".ai-workflow/ui-reference/stage08/*.png (10)",
+  "public/build/** (yarn build)"
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "status": "PASS",
+   "evidence": [
+    "Każda propozycja ma pochodzenie: odpowiedź (sesja, pytanie, wersja, źródło, node FigJam) lub pytanie (integracja F11, F12; HTTP H5; UI U3)",
+    "Rozróżnienie: fakt (klient/warsztat/FigJam), hipoteza (zespół, kopia, nieznane źródło, sprzeczne), brak (puste/„nie wiadomo”, nigdy fakt) — F3–F8, E3; UI U4",
+    "Brak dopowiedzeń: treść wniosku = dosłowna odpowiedź (F10); podsumowanie z licznikami (F13)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C2",
+   "status": "PASS",
+   "evidence": [
+    "Akceptacja = nowa rewizja wiedzy zatwierdzona (A1), podwójne kliknięcie/ponowienie = already bez nowej rewizji (A2, H19, UI U10–U11), równoległa = 409, przejęcie przerwanej bez duplikatu (A3–A4)",
+    "base_revision: batch z konfliktem wersji nie nadpisuje ręcznej rewizji, rebase i ponowna decyzja; historia r1 synteza → r2 ręczna → r3 synteza (B6–B10)",
+    "Oryginalne odpowiedzi Discovery niezmienione (hash wierszy przed/po, odrzucona odpowiedź FigJam zachowana — O1)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C3",
+   "status": "PASS",
+   "evidence": [
+    "Snapshot do strategii: wyłącznie zatwierdzone rewizje, bez odrzuconych wpisów (S3, H28, UI U15)",
+    "Sprzeczności widoczne: zatwierdzona jako wpis + nierozstrzygnięta z syntezy jako ostrzeżenie + otwarte konflikty źródeł; odrzucenie sprzeczności wymaga uzasadnienia (S4, R1, H21, UI U6)",
+    "Lista braków i pytań uzupełniających przypięta z SHA-256, manipulacja wykrywana (S5–S7)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G1",
+   "status": "PASS",
+   "evidence": [
+    "Zmiany wyłącznie w motywie Brainstormer (app/Brainstormer, resources, tests/brainstormer, .ai-workflow, public/build); bez zmian w HUNTER, Guesstimate, Fill Me In, Christie; brak commitów, pushu i deployu"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G2",
+   "status": "PASS",
+   "evidence": [
+    "Zapisy: POST + nonce (H2, H26 → 403), uprawnienia w serwisach (viewer 403: F0, E8, A5, S1; HTTP H9–H10); odczyt wymaga członkostwa (bez dostępu → 403, IDOR → 404: H11–H13); viewer tylko odczyt (H8, UI V1–V2)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G3",
+   "status": "PASS",
+   "evidence": [
+    "Migracja 0007_synthesis addytywna i idempotentna (drugi przebieg pominięty); backup przed i po z restore testowym zgodnym; akceptacja odporna na konflikt (atomowe przejęcie, base_revision, lock_version wiedzy); dane w InnoDB"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G4",
+   "status": "PASS",
+   "evidence": [
+    "Źródła walidowane względem projektu (nieznane, obce, zły format → ref_outside_project: E4–E6, H15); treść odpowiedzi escapowana (XSS H6) i czyszczona przez sanitize_*; brak wykonywania treści, brak AI i zapisu do FigJam; dane syntetyczne; brak sekretów w diff/logach"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G5",
+   "status": "PASS",
+   "evidence": [
+    "php -l app, yarn build, testy etapu: integracja 55/55, HTTP 30/30, UI 45/45; pełna regresja 01–08 w tle: 26 zestawów exit 0"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G6",
+   "status": "PASS",
+   "evidence": [
+    "ui_stage08 45/45: klawiatura (utworzenie, edycja Enterem, batch Spacją), błąd role=alert, wynik role=status, stan pusty/filtr pusty, Enter w polu nie akceptuje, 390/768/1280/1440 bez poziomego scrolla, tekst 200%, kontrast ≥ 4.5, viewer; 10 screenshotów bez danych klientów"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G7",
+   "status": "PASS",
+   "evidence": [
+    "Statusy z bazy (pending/accepting/accepted/rejected/conflict/superseded); wynik batcha per pozycja; FigJam jawnie „wymiana plikowa, live niezweryfikowana” na Syntezie i w snapshocie; brak AI — synteza oznaczona jako lokalna ekstrakcyjna"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G8",
+   "status": "PASS",
+   "evidence": [
+    "STAGE-08.md/json zgodne, SYNTHESIS.md (z decyzją), DATA_MODEL, KNOWLEDGE_SCHEMA, TEST_COMMANDS, PROGRESS zaktualizowane; import postępu w Christie"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G9",
+   "status": "PASS",
+   "evidence": [
+    "Zależności: 04, 05, 06 done; 07 lokalnie ukończony z jawnym blockerem live (workflow działa bez FigJam, zgodnie z zakresem); bez aktywacji integracji, bez rozbudowy poza etap"
+   ],
+   "reason": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "integracja etapu 08 (synteza)",
+   "command": "WP eval-file tests/brainstormer/synthesis_integration.php",
+   "exit_code": 0,
+   "mode": "fixture",
+   "status": "PASS",
+   "evidence": [
+    "55/55 PASS"
+   ]
+  },
+  {
+   "name": "HTTP etapu 08",
+   "command": "bash tests/brainstormer/http_synthesis.sh <konta> <scratch>/h08 <wrapper WP-CLI>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "SUMMARY pass=30 fail=0"
+   ]
+  },
+  {
+   "name": "UI etapu 08 (headless)",
+   "command": "node tests/brainstormer/ui_stage08.mjs <playwright-core> <chrome-headless-shell> <konta> .ai-workflow/ui-reference/stage08 <wrapper> <workdir>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "45/45 PASS",
+    "10 screenshotów"
+   ]
+  },
+  {
+   "name": "build",
+   "command": "yarn build",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "Vite build OK"
+   ]
+  },
+  {
+   "name": "lint PHP",
+   "command": "php -l (app, config, functions.php)",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "brak błędów"
+   ]
+  },
+  {
+   "name": "regresja 01–08",
+   "command": "bash <scratch>/regress.sh",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "26 zestawów exit 0: 26, 23, 55, 38, 13, 45, 34, 54, 32, 57, 39, 12, 84, 54, 78, 71, 90, 39, 36, 27, 31, 36, 55, 30, 45 + lint"
+   ]
+  },
+  {
+   "name": "backup/restore migracji 0007",
+   "command": "backup_restore.sh pre0007 / post0007",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "restore 34 i 36 tabel, sumy zgodne"
+   ]
+  }
+ ],
+ "migrations": {
+  "applied": [
+   "0007_synthesis"
+  ],
+  "backup_evidence": "backups/local-20261110-0926-pre0007.sql (678555 B, sha256 bea508034c05455b…, 0600), restore testowy 34 tabel zgodny (checksum 5518127505)",
+  "restore_evidence": "backups/local-20261110-0947-post0007.sql (697236 B, sha256 dde5a1d81f4b44a6…), restore testowy 36 tabel zgodny (checksum 8912279963), bstorm_restore_test usunięta"
+ },
+ "blockers": [
+  {
+   "scope": "figjam_live",
+   "reason": "Przeniesione z etapu 07: brak testowego boardu FigJam i zgody na zapis karteczek; round-trip live niewykonany. Nie blokuje etapu 08 (synteza działa bez FigJam).",
+   "required_action": "Operator: testowy board + import connectors/figjam/manifest.json w Figma desktop, scenariusz „Akceptacja live” z FIGJAM_CONNECTOR.md"
+  }
+ ],
+ "risks": [
+  "Wykrywanie sprzeczności obejmuje tylko różne odpowiedzi na to samo pytanie (linia kopii lub identyczna treść); sprzeczności semantyczne między różnymi pytaniami wymagają człowieka (konflikt źródeł w Wiedzy) lub AI live w przyszłości.",
+  "Synteza nie generuje insightów interpretacyjnych (świadomie, bez AI live) — wnioski są dosłownymi odpowiedziami; interpretacja należy do recenzenta lub generatora AI po konfiguracji live.",
+  "Sprzeczność zaakceptowana jako wpis „brak” nie jest automatycznie wycofywana, gdy odpowiedzi staną się zgodne — wymaga decyzji recenzenta.",
+  "Snapshot do strategii: utworzenie snapshotu i dopisanie listy braków to dwa zapisy (przy awarii między nimi zostaje zwykły snapshot, bez utraty danych)."
+ ],
+ "resume": {
+  "next_step": "Etap 09: Generator UX Strategy (korzysta ze snapshotu do strategii: knowledge_snapshots.purpose=strategy + extras). Akceptacja live FigJam (etap 07) nadal po działaniu operatora.",
+  "checkpoint": ".ai-workflow/reports/STAGE-08.json"
+ },
+ "runtime": {
+  "model_requested": null,
+  "model_resolved": "claude-opus-5-5",
+  "effort_requested": null,
+  "effort_resolved": null
+ },
+ "deployed": false
+}

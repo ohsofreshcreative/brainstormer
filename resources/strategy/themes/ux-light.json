@@ -1,0 +1,24 @@
+{
+ "id": "ux-light",
+ "type": "ux",
+ "version": 1,
+ "label": "UX Jasny",
+ "description": "Jasne okładki w odcieniu lawendy, białe plansze treści. Do druku i krótkich raportów.",
+ "accent": "#5f3bd9",
+ "accent_on_dark": "#c9bdf7",
+ "cover": {
+  "kind": "color",
+  "color": "#efebfd",
+  "text": "auto"
+ },
+ "content": {
+  "kind": "color",
+  "color": "#ffffff",
+  "text": "auto"
+ },
+ "brand": {
+  "name": "OhSoFresh",
+  "footer": "UX Strategy",
+  "numbering": true
+ }
+}

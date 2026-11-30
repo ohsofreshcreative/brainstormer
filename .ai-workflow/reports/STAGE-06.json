@@ -1,0 +1,355 @@
+{
+ "stage_id": "06",
+ "status": "done",
+ "scope": "local",
+ "live_status": "not_configured",
+ "live_breakdown": [
+  "ai",
+  "figjam",
+  "christie_api"
+ ],
+ "date": "2026-11-10",
+ "environment": {
+  "url": "http://brainstormer.local/brainstormer/",
+  "db": "local (MySQL 8.4.0), migracja 0005_discovery",
+  "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+  "git_head": "513488a (zmiany niezacommitowane)",
+  "browser_for_tests": "chrome-headless-shell (Playwright cache 1254), playwright-core poza repo",
+  "test_dataset": "syntetyczne: projekty TEST-S06* (usunięte po testach), konta bstorm_test_*; AI wyłącznie w trybie fixture"
+ },
+ "summary": "Discovery Studio w aplikacji, bez zależności od FigJam. Sesja ma cel warsztatu, zakres, agendę, status draft/approved/completed i wersjonowany zestaw pytań (set_version + approved_set_version; każda zmiana zestawu po zatwierdzeniu cofa sesję do szkicu). Sekcje i pytania mają stabilne UUID, kategorię wiedzy, kolejność (góra/dół, przenoszenie między sekcjami) i miękkie usuwanie z przywróceniem. Edycja treści tworzy niemutowalną wersję pytania, a konflikty rozwiązuje lock_version (409, aktualna wersja obok mojej). Odpowiedzi to niemutowalne wersje z autorem, źródłem, notatką i wersją pytania, w rozłącznych stanach empty/answered/unknown/not_applicable. Konflikt base_version → 409 z zachowaniem treści użytkownika; 3 równoległe procesy dają 1 zapis. Pytania z AI (fixture) są przypięte do sesji i trafiają do niej dopiero po akceptacji z możliwą poprawką. Braki i sugestie są informacyjne, z priorytetem dla odpowiedzi „nie wiadomo”. Eksport brainstormer.discovery.v1 powstaje tylko z zatwierdzonego zestawu: zakres sekcji, stałe ID, wersja, SHA-256, niezmienny, pobierany ręcznie (nic nie jest wysyłane). Duplikacja nadaje nowe UUID; odpowiedzi kopiuje tylko po jawnym wyborze.",
+ "changed_files": [
+  "app/Brainstormer/Database/Migrations/M0005Discovery.php, Migrator.php",
+  "app/Brainstormer/Discovery/* (Catalog, DiscoveryService, AnswerService, AnswerConflictException, ExportService, Gaps)",
+  "app/Brainstormer/Http/DiscoveryController.php (nowy), Http/ProjectsController.php (trasa, zakładka, komunikaty), Http/Router.php (moduł discovery), Http/AiController.php (sesja przy akceptacji)",
+  "app/Brainstormer/Ai/ContextBuilder.php, GenerationService.php, OutputValidator.php, Prompts.php, ProposalService.php (zastosowanie discovery_question)",
+  "app/Brainstormer/Support/Navigation, ActivityLabels (discovery.*)",
+  "resources/views/brainstormer/discovery/{picker,index,session,form,question,workshop,duplicate,exports,export}.blade.php, discovery/partials/{session-nav,set-fields}.blade.php",
+  "resources/views/brainstormer/ai/proposal.blade.php (akceptacja pytania do sesji), components/bstorm/status.blade.php (statusy Discovery)",
+  "tests/brainstormer/discovery_integration.php, http_discovery.sh, ui_stage06.mjs (nowe); cleanup_test_projects.php (tabele discovery); ai_integration.php G1, http_ai.sh Q24 (zachowanie po etapie 06)",
+  ".ai-workflow/DISCOVERY_SCHEMA.md (nowy), DATA_MODEL.md, TEST_COMMANDS.md, PROGRESS.md, reports/STAGE-06.md/.json, ui-reference/stage06/ (27 png)",
+  "public/build/** (yarn build)"
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "status": "PASS",
+   "evidence": [
+    "Integracja Q1–Q4, V1–V3, O1–O4, D1–D3, I2–I3: pytania ręczne, z sugestii i z AI mają stabilne UUID, edycja treści = nowa wersja z historią, zapis bez zmian nie tworzy wersji, kolejność i sekcje zmieniane z kontrolą set_version, pytanie z AI edytowalne i wersjonowane jak ręczne",
+    "HTTP H9–H14, H21: dodanie, edycja do v2 z historią, konflikt lock_version 409 z obiema wersjami, kolejność po przeładowaniu, nieaktualny zestaw 409",
+    "UI Q2, O1–O4, V1–V2, G2, I4: zmiana kolejności klawiaturą, przełącznik zestawu z aria-pressed, równoległa edycja w dwóch kartach → stan stale"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C2",
+   "status": "PASS",
+   "evidence": [
+    "Integracja P1: nowy proces PHP odczytuje sesję, liczbę pytań, stan, treść i wersję odpowiedzi z bazy (bez FigJam)",
+    "Integracja R1–R8: stany empty/answered/unknown/not_applicable rozłączne, wersje z autorem i źródłem, konflikt 409, 3 równoległe procesy → 1 zapis",
+    "HTTP H17–H20, UI W4–W6: odpowiedzi i stany zachowane po przeładowaniu; moduł działa w całości bez FigJam (komunikat w UI)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C3",
+   "status": "PASS",
+   "evidence": [
+    "Integracja E1–E8: eksport tylko z zatwierdzonego zestawu, zakres = wybrane sekcje i pytania z zestawu, wersja 1→2, UUID i wersje zgodne z bazą, SHA-256 zgodny, snapshot niezmienny po edycji, IDOR 404",
+    "HTTP H23–H27: podgląd z formatem, wersją i stałymi ID; pobranie attachment + no-store, SHA w nagłówku = sha256 pliku, kolejność i wersje pytań",
+    "UI X1–X3: brak formularza dla niezatwierdzonego zestawu, podgląd pokazuje wyłącznie wybrany zakres; nic nie jest wysyłane automatycznie"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G1",
+   "status": "PASS",
+   "evidence": [
+    "zmiany wyłącznie w motywie Brainstormer (app/Brainstormer, resources, tests, .ai-workflow, public/build)",
+    "HUNTER, Guesstimate, Fill Me In, Christie nietknięte; brak commit/push/deploy; brak aktywacji integracji live (AI, FigJam)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G2",
+   "status": "PASS",
+   "evidence": [
+    "Integracja S3, U1–U4; HTTP H3, H32–H36; UI U1–U4: nonce na każdym POST (403), nie-członek 404, viewer-członek tylko odczyt (POST 403), IDOR sesji/pytania/eksportu przez projekt B → 404, archiwum 409",
+    "klucze sugestii walidowane po stronie serwera (H22 409), usunięcie sesji wymaga potwierdzenia (H38–H39)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G3",
+   "status": "PASS",
+   "evidence": [
+    "migracja 0005_discovery addytywna (6 tabel), idempotentna (drugi przebieg: „Zastosowane: brak”), batch 5",
+    "backup pre: backups/local-20261110-0656-pre0005.sql (615734 B, sha256 5f8ad8026dd4a7c0…, 0600), restore 25 tabel, checksum zgodny",
+    "backup post: local-20261110-0656-post0005.sql (624935 B), restore 31 tabel zgodny; bstorm_restore_test usunięta"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G4",
+   "status": "PASS",
+   "evidence": [
+    "tylko dane syntetyczne; AI wyłącznie fixture, żaden materiał nie trafił do zewnętrznego modelu; eksport bez automatycznej wysyłki",
+    "audyt discovery.* bez treści odpowiedzi (L1)",
+    "po testach: projekty TEST 0, sesje/pytania/odpowiedzi/eksporty 0, generation_runs 0, jobs 0"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G5",
+   "status": "PASS",
+   "evidence": [
+    "php -l (120 plików app) OK, bash -n, kompilacja Blade wszystkich widoków discovery i ai/proposal, yarn build OK; skan sekretów nowych plików bez trafień",
+    "naprawione w trakcie: typy zwracane addSection/addQuestion (string), kolejność sugestii (priorytet „nie wiadomo”), zdublowane banery błędów w widokach Discovery"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G6",
+   "status": "PASS",
+   "evidence": [
+    "ui_stage06 90/90: klawiatura (formularz sesji, przesuwanie, zestaw, radio stanów, akceptacja AI), stany empty/partial/stale/error, błąd przy polu z aria-describedby, przełącznik zestawu aria-pressed ze stałą etykietą, 10 widoków × 4 szerokości, tekst 200% @1280/@390, kontrast ≥ 4.5",
+    "naprawiono: overflow tabeli eksportów @390 (sr-only w kontenerze przewijanym), długi login autora przy 200%; brak przycisku akceptacji pytania AI, gdy projekt nie ma sesji"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G7",
+   "status": "PASS",
+   "evidence": [
+    "braki jawne: zestaw niezatwierdzony (warsztat, eksport), zatwierdzenie nieaktualne po zmianie, propozycja bez sesji wymaga wyboru, AI live nieskonfigurowane (tylko FIXTURE), wymiana z FigJam opisana jako etap 07"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G8",
+   "status": "PASS",
+   "evidence": [
+    "STAGE-06.md/json zgodne; DISCOVERY_SCHEMA.md nowy; DATA_MODEL.md (stan po etapie 06), TEST_COMMANDS.md, PROGRESS.md zaktualizowane; ui-reference/stage06 (27 png)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G9",
+   "status": "PASS",
+   "evidence": [
+    "05 done przed rozpoczęciem; pełna regresja 01–05 zielona (26, 23, 55, 38, 13, 45, 34, 54, 32, 12, 84, 54, 78, 71) po aktualizacji ai_integration G1 i http_ai Q24 do zachowania etapu 06"
+   ],
+   "reason": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "integracja etapu 06",
+   "command": "WP eval-file tests/brainstormer/discovery_integration.php <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "57/57 PASS"
+   ]
+  },
+  {
+   "name": "HTTP etapu 06",
+   "command": "bash tests/brainstormer/http_discovery.sh <konta> <scratch>/hd <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "39/39 PASS"
+   ]
+  },
+  {
+   "name": "UI etapu 06 (headless)",
+   "command": "node tests/brainstormer/ui_stage06.mjs <playwright-core> <chrome-headless-shell> <konta> <shots> <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "90/90 PASS",
+    "27 screenshotów → ui-reference/stage06"
+   ]
+  },
+  {
+   "name": "regresja integracja 01",
+   "command": "WP eval-file tests/brainstormer/integration.php <scratch>/reports",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "26/26 PASS"
+   ]
+  },
+  {
+   "name": "regresja smoke HTTP",
+   "command": "bash tests/brainstormer/http_smoke.sh <konta> <scratch>/http",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "23/23 PASS"
+   ]
+  },
+  {
+   "name": "regresja integracja 03",
+   "command": "WP eval-file tests/brainstormer/sources_integration.php <scratch>/srcfix",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "55/55 PASS"
+   ]
+  },
+  {
+   "name": "regresja HTTP 03",
+   "command": "bash tests/brainstormer/http_sources.sh <konta> <scratch>/srcfix <scratch>/hs <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "38/38 PASS"
+   ]
+  },
+  {
+   "name": "regresja pdf_real",
+   "command": "WP eval-file tests/brainstormer/pdf_real.php <scratch>/srcfix <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "13/13 PASS"
+   ]
+  },
+  {
+   "name": "regresja integracja 04",
+   "command": "WP eval-file tests/brainstormer/knowledge_integration.php <scratch>/srcfix",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "45/45 PASS"
+   ]
+  },
+  {
+   "name": "regresja HTTP 04",
+   "command": "bash tests/brainstormer/http_knowledge.sh …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "34/34 PASS"
+   ]
+  },
+  {
+   "name": "regresja integracja 05",
+   "command": "WP eval-file tests/brainstormer/ai_integration.php <scratch>/srcfix",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "54/54 PASS (G1 zaktualizowany: session_required)"
+   ]
+  },
+  {
+   "name": "regresja HTTP 05",
+   "command": "bash tests/brainstormer/http_ai.sh …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "32/32 PASS (Q24 zaktualizowany: brak sesji → wyjaśnienie)"
+   ]
+  },
+  {
+   "name": "regresja ui_check",
+   "command": "node tests/brainstormer/ui_check.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "12/12 PASS"
+   ]
+  },
+  {
+   "name": "regresja ui_stage02",
+   "command": "node tests/brainstormer/ui_stage02.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "84/84 PASS"
+   ]
+  },
+  {
+   "name": "regresja ui_stage03",
+   "command": "node tests/brainstormer/ui_stage03.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "54/54 PASS"
+   ]
+  },
+  {
+   "name": "regresja ui_stage04",
+   "command": "node tests/brainstormer/ui_stage04.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "78/78 PASS"
+   ]
+  },
+  {
+   "name": "regresja ui_stage05",
+   "command": "node tests/brainstormer/ui_stage05.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "71/71 PASS"
+   ]
+  },
+  {
+   "name": "lint i build",
+   "command": "php -l; bash -n; kompilacja Blade; yarn build",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "OK"
+   ]
+  }
+ ],
+ "migrations": {
+  "applied": [
+   "0005_discovery"
+  ],
+  "backup_evidence": "backups/local-20261110-0656-pre0005.sql (615734 B, sha256 5f8ad8026dd4a7c0…, 0600), restore testowy zgodny (25 tabel bstorm, checksum 8809617241)",
+  "restore_evidence": "backups/local-20261110-0656-post0005.sql (624935 B), restore testowy 31 tabel zgodny (checksum 9024071792), bstorm_restore_test usunięta"
+ },
+ "blockers": [],
+ "risks": [
+  "Widoki etapów 04–05 (knowledge/form, conflict, pending, ai/index, ai/proposal) pokazują błąd formularza dwukrotnie (nagłówek projektu + własny baner) — poza zakresem etapu 06, nienaprawione; w widokach Discovery usunięte",
+  "Wymiana z FigJam (etap 07) będzie korzystać z eksportu brainstormer.discovery.v1; integracja live FigJam niezweryfikowana",
+  "AI live nieskonfigurowane — pytania z AI tylko w trybie FIXTURE",
+  "Kolejność zmieniana przyciskami góra/dół (bez przeciągania) — świadomie, dostępne z klawiatury",
+  "Worker przez WP-CLI; harmonogram produkcyjny do ustalenia przy wdrożeniu",
+  "composer.json/lock i public/build do commitu po stronie użytkownika"
+ ],
+ "resume": {
+  "next_step": "Etap 07: Dwukierunkowa wymiana Discovery z FigJam — na bazie eksportu brainstormer.discovery.v1 (stabilne UUID pytań i odpowiedzi, wersja zestawu, SHA-256).",
+  "checkpoint": ".ai-workflow/reports/STAGE-06.json"
+ },
+ "runtime": {
+  "model_requested": null,
+  "model_resolved": "claude-opus-5-5",
+  "effort_requested": null,
+  "effort_resolved": null
+ },
+ "deployed": false
+}

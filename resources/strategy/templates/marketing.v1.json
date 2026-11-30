@@ -1,0 +1,96 @@
+{
+  "id": "marketing",
+  "version": 1,
+  "document_type": "marketing",
+  "label": "Marketing Strategy",
+  "schema": "bstorm.page_block.v1",
+  "format": "16:9",
+  "reference": "REFERENCE_MAPPING.md — szablon marketing (Vakpol: mapowanie treści, bez danych klienta)",
+  "sections": [
+    {
+      "key": "summary",
+      "title": "Podsumowanie",
+      "purpose": "Najważniejsze wnioski i decyzje strategii — fakty z bazy wiedzy oddzielone od propozycji modułu.",
+      "blocks": ["text", "list", "card"],
+      "categories": ["company", "goals", "audience", "competition", "swot", "positioning", "value"]
+    },
+    {
+      "key": "goals",
+      "title": "Cele i baseline",
+      "purpose": "Cele pozyskania i komunikacji oraz wartości wyjściowe (baseline) — wyłącznie z faktów ze źródłem; brak baseline to „brak danych”, nie zero.",
+      "blocks": ["text", "list", "table", "kpi"],
+      "categories": ["goals", "company"],
+      "deterministic": true
+    },
+    {
+      "key": "market",
+      "title": "Rynek, konkurencja i SWOT",
+      "purpose": "Rynek i przewagi komunikacyjne; konsekwencje zatwierdzonej bazy SWOT dla marketingu. Fakty z datą i źródłem.",
+      "blocks": ["swot", "card", "list", "text", "table"],
+      "categories": ["competition", "swot", "company"]
+    },
+    {
+      "key": "segmentation",
+      "title": "Segmentacja i targeting",
+      "purpose": "Segmenty z bazy wiedzy i wybór grup docelowych (targeting) z uzasadnieniem.",
+      "blocks": ["card", "list", "table", "text"],
+      "categories": ["audience"]
+    },
+    {
+      "key": "positioning",
+      "title": "Pozycjonowanie i propozycja wartości",
+      "purpose": "Strategia pozycjonowania i value proposition na podstawie ustaleń marki i oferty.",
+      "blocks": ["card", "text", "list"],
+      "categories": ["positioning", "value"]
+    },
+    {
+      "key": "communication",
+      "title": "Komunikacja",
+      "purpose": "Główne komunikaty, dowody i ton per segment.",
+      "blocks": ["card", "list", "text", "table"],
+      "categories": ["value", "positioning", "audience"]
+    },
+    {
+      "key": "channels",
+      "title": "Kanały i content",
+      "purpose": "Rola kanałów i typy treści; każdy kanał z jawnymi założeniami.",
+      "blocks": ["channel", "table", "list", "text"],
+      "categories": ["audience", "company"]
+    },
+    {
+      "key": "funnel",
+      "title": "Lejek TOFU / MOFU / BOFU",
+      "purpose": "Cele, kanały, treści i mierniki na etapach świadomości, rozważania i decyzji.",
+      "blocks": ["funnel", "text", "list"],
+      "categories": ["audience", "goals"]
+    },
+    {
+      "key": "campaigns",
+      "title": "Kampanie",
+      "purpose": "Propozycje kampanii (cel, odbiorcy, kanały, okres, komunikat) z założeniami — nie są uruchamiane w zewnętrznych systemach.",
+      "blocks": ["campaign", "text", "list"],
+      "categories": ["goals", "audience", "value"]
+    },
+    {
+      "key": "budget",
+      "title": "Scenariusze budżetu",
+      "purpose": "Scenariusze budżetu z walutą, okresem i założeniami. Prognoza, nie gwarancja wyniku.",
+      "blocks": ["budget", "table", "text"],
+      "categories": ["company", "goals"]
+    },
+    {
+      "key": "schedule",
+      "title": "Harmonogram",
+      "purpose": "Kolejność działań w czasie (okres, działanie, kanał).",
+      "blocks": ["table", "list", "text"],
+      "categories": ["company", "goals"]
+    },
+    {
+      "key": "kpi",
+      "title": "KPI i pomiar",
+      "purpose": "KPI z jednostką, okresem, baseline (lub jego brakiem) i celem; wartości rzeczywiste tylko z uzgodnionego źródła.",
+      "blocks": ["kpi", "table", "text", "list"],
+      "categories": ["goals"]
+    }
+  ]
+}

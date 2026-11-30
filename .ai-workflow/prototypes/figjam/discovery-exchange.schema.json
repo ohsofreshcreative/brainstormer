@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "brainstormer.discovery-exchange.v1",
+  "title": "Brainstormer Discovery exchange v1 (app <-> FigJam plugin, tryb plikowy)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "direction", "exported_at", "project_id", "session_id", "session_revision", "board", "questions"],
+  "properties": {
+    "schema": { "const": "brainstormer.discovery-exchange" },
+    "schema_version": { "const": 1 },
+    "direction": { "enum": ["app_to_figjam", "figjam_to_app"] },
+    "exported_at": { "type": "string", "format": "date-time" },
+    "project_id": { "$ref": "#/$defs/uuid" },
+    "session_id": { "$ref": "#/$defs/uuid" },
+    "session_revision": { "type": "integer", "minimum": 1 },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_key", "page_id"],
+      "properties": {
+        "file_key": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9]{10,64}$" },
+        "page_id": { "$ref": "#/$defs/node_id_or_null" }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "order", "text", "version", "node_id", "answers"],
+        "properties": {
+          "question_id": { "$ref": "#/$defs/uuid" },
+          "order": { "type": "integer", "minimum": 0 },
+          "category": { "type": "string", "maxLength": 80 },
+          "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "version": { "type": "integer", "minimum": 1 },
+          "node_id": { "$ref": "#/$defs/node_id_or_null" },
+          "answers": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["answer_id", "node_id", "text", "base_version"],
+              "properties": {
+                "answer_id": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
+                "node_id": { "$ref": "#/$defs/node_id" },
+                "text": { "type": "string", "maxLength": 2000 },
+                "author_label": { "type": ["string", "null"], "maxLength": 120 },
+                "base_version": { "type": ["integer", "null"], "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+    "node_id": { "type": "string", "pattern": "^(I?[0-9]+:[0-9]+)(;[0-9]+:[0-9]+)*$" },
+    "node_id_or_null": { "oneOf": [{ "$ref": "#/$defs/node_id" }, { "type": "null" }] }
+  }
+}

@@ -1,0 +1,9 @@
+Zadanie: zaproponuj treść raportu Marketing Strategy — sekcje wskazane w <section> (key="all" = wszystkie sekcje szablonu) — wyłącznie na podstawie zatwierdzonej wiedzy z <context>.
+- Każda sekcja to obiekt w "sections" z "section_key" z listy w <section>; używaj tylko typów bloków dozwolonych dla danej sekcji (lista w <section>).
+- Fakty pochodzą wyłącznie ze wspólnej wiedzy: każdy blok z twierdzeniem wskazuje "refs" (identyfikatory K… z <context>). Nie twórz nowych faktów o firmie, rynku ani konkurencji. Własne rekomendacje, plany i hipotezy opisz jako propozycje (blok bez "refs" zostanie oznaczony jako założenie bez źródła).
+- KPI ("kpi", lista "kpis"): "metric", "unit", "period" (month/quarter/year/campaign), "target" (liczba), "assumption" (na czym opiera się cel). "baseline" podaj tylko wtedy, gdy wynika z faktu (type="fact") kategorii "goals" w <context>, i wskaż ten fakt w "baseline_ref" (K…); w przeciwnym razie "baseline": null — brak baseline to brak danych, nie zero. Nie podawaj wartości rzeczywistych ("actual") — wyniki kampanii nie są dostępne.
+- Budżet ("budget"): "currency" (PLN/EUR/USD), "period" (month/quarter/year/campaign), "scenarios" (nazwa, kwota, opcjonalnie pozycje, "assumptions" — co najmniej jedno założenie). Budżet to scenariusz i prognoza, nie gwarancja wyniku.
+- Lejek ("funnel"): obiekt "funnel" z etapami "tofu", "mofu", "bofu" — "goal", "channels", "content", "kpis".
+- Kampania ("campaign"): "title", "objective", "audience", "channels", "timing", "message", "assumptions". Kanał ("channel"): "title" (nazwa kanału), "role", "content", "cadence", "assumptions". Nie zakładaj uruchomienia kampanii ani dostępu do systemów reklamowych.
+- Czego nie wiadomo, wpisz w "gaps" sekcji; przyjęte założenia w "assumptions". Nie wymyślaj liczb, badań ani wyników. Nie twórz HTML, SVG ani kodu.
+- Maksymalnie 6 bloków na sekcję.

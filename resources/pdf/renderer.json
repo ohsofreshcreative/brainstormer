@@ -1,0 +1,9 @@
+{
+ "renderer": "chrome-headless-shell",
+ "playwright_core": "1.65.0",
+ "browser_revision": "1254",
+ "browser_version": "158.0.8127.18",
+ "page": {"width_px": 1280, "height_px": 720, "width_pt": 960, "height_pt": 540},
+ "overflow_limit_px": 1,
+ "note": "Wersja przypięta (ADR-003). Inna wersja Chromium = błąd renderer_version (eksport nie powstaje). Ścieżki: BSTORM_CHROME_BIN / BSTORM_NODE_BIN albo cache Playwright dla browser_revision."
+}

@@ -1,0 +1,379 @@
+/*--- BRAINSTORMER — powłoka aplikacji (osobny entry, bez CSS strony WWW) ---*/
+@import 'tailwindcss' source(none);
+@import './bstorm-slide.css';
+
+@source '../views/brainstormer';
+@source '../views/components/bstorm';
+@source '../js/brainstormer.js';
+@source '../js/bstorm-editor.js';
+@source '../../app/Brainstormer';
+
+/*--- FONT: Inter (SIL OFL 1.1, resources/fonts/inter/LICENSE.txt) ---*/
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/*--- TOKENY (DESIGN_SYSTEM; kontrast zweryfikowany — .ai-workflow/UI_REFERENCE.md) ---*/
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Paleta z .ai-workflow/design/UI_SPECIFICATION.md (dashboard.png) */
+  --color-bs-sidebar: #11101f;
+  --color-bs-sidebar-hover: rgb(227 214 255 / 0.14);
+  --color-bs-sidebar-text: #ffffff;
+  --color-bs-sidebar-muted: #c9c3dc;
+  --color-bs-sidebar-accent: #c7b0ff;
+  --color-bs-workspace: #f4f1ff;
+  --color-bs-surface: #faf8ff;
+  --color-bs-text: #111018;
+  --color-bs-muted: #49445f;
+  --color-bs-accent: #7028ff;
+  --color-bs-accent-hover: #5a14e6;
+  --color-bs-accent-soft: #e3d6ff;
+  --color-bs-link: #7028ff;
+  --color-bs-glow: #7028ff;
+  --color-bs-dark: #11101f;
+  --color-bs-border: #e7e0f5;
+  --color-bs-border-strong: #a39cb8;
+  --color-bs-focus: #7028ff;
+  --color-bs-focus-dark: #c7b0ff;
+
+  --radius-bs-card: 16px;
+  --radius-bs-control: 10px;
+  --shadow-bs-panel: 0 1px 2px rgb(17 16 31 / 0.04), 0 8px 24px rgb(112 40 255 / 0.06);
+
+  --color-bs-success: #1d7044;
+  --color-bs-success-soft: #a5f5dd;
+  --color-bs-warning: #8a5300;
+  --color-bs-warning-soft: #fdf3e1;
+  --color-bs-danger: #b42318;
+  --color-bs-danger-soft: #fdecea;
+  --color-bs-info: #2557a7;
+  --color-bs-info-soft: #e8effa;
+}
+
+/*--- MOTYW UI (preferencja użytkownika: data-theme light|dark|system, data-accent) ---
+   Dotyczy wyłącznie powłoki aplikacji; plansze/PDF mają własne zmienne --s-* (bstorm-slide.css). */
+:root[data-accent='violet'] { --bs-accent-base: #7028ff; }
+:root[data-accent='pink'] { --bs-accent-base: #d6246e; }
+:root[data-accent='blue'] { --bs-accent-base: #2563eb; }
+:root[data-accent='green'] { --bs-accent-base: #0b7d56; }
+:root[data-accent='orange'] { --bs-accent-base: #c2410c; }
+
+:root[data-accent] {
+  --color-bs-accent: var(--bs-accent-base);
+  --color-bs-accent-hover: color-mix(in srgb, var(--bs-accent-base) 82%, #000);
+  --color-bs-accent-soft: color-mix(in srgb, var(--bs-accent-base) 14%, #fff);
+  /* Tekst akcentu przyciemniony (≥ 4,8:1 także na tle accent-soft dla każdego koloru). */
+  --color-bs-link: color-mix(in srgb, var(--bs-accent-base) 88%, #000);
+  --color-bs-focus: var(--bs-accent-base);
+  --color-bs-glow: var(--bs-accent-base);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bs-workspace: #0d0c1a;
+  --color-bs-surface: #18162b;
+  --color-bs-text: #f3f0fc;
+  --color-bs-muted: #b8b1d1;
+  --color-bs-border: #2d2945;
+  --color-bs-border-strong: #6f688f;
+  --color-bs-accent-soft: color-mix(in srgb, var(--bs-accent-base, #7028ff) 26%, #18162b);
+  --color-bs-link: color-mix(in srgb, var(--bs-accent-base, #7028ff) 55%, #fff);
+  --color-bs-focus: color-mix(in srgb, var(--bs-accent-base, #7028ff) 55%, #fff);
+  --color-bs-success: #6fdcae;
+  --color-bs-success-soft: #123329;
+  --color-bs-warning: #f2bd5c;
+  --color-bs-warning-soft: #3a2b0f;
+  --color-bs-danger: #ff9a90;
+  --color-bs-danger-soft: #3e1916;
+  --color-bs-info: #93b8ff;
+  --color-bs-info-soft: #142645;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+    --color-bs-workspace: #0d0c1a;
+    --color-bs-surface: #18162b;
+    --color-bs-text: #f3f0fc;
+    --color-bs-muted: #b8b1d1;
+    --color-bs-border: #2d2945;
+    --color-bs-border-strong: #6f688f;
+    --color-bs-accent-soft: color-mix(in srgb, var(--bs-accent-base, #7028ff) 26%, #18162b);
+    --color-bs-link: color-mix(in srgb, var(--bs-accent-base, #7028ff) 55%, #fff);
+    --color-bs-focus: color-mix(in srgb, var(--bs-accent-base, #7028ff) 55%, #fff);
+    --color-bs-success: #6fdcae;
+    --color-bs-success-soft: #123329;
+    --color-bs-warning: #f2bd5c;
+    --color-bs-warning-soft: #3a2b0f;
+    --color-bs-danger: #ff9a90;
+    --color-bs-danger-soft: #3e1916;
+    --color-bs-info: #93b8ff;
+    --color-bs-info-soft: #142645;
+  }
+}
+
+/* Skala interfejsu: rozmiar fontu korzenia → wszystkie wymiary w rem. Plansze 16:9 liczone w jednostkach kontenera.
+   „100%” aplikacji = 90% domyślnego rozmiaru przeglądarki (bazowy, zwarty układ); pozostałe stopnie względem niego. */
+:root { font-size: 90%; }
+:root[data-scale='80'] { font-size: 72%; }
+:root[data-scale='90'] { font-size: 81%; }
+:root[data-scale='110'] { font-size: 99%; }
+
+/*--- GLASS + GLOW (wyłączane przy prefers-reduced-transparency) ---*/
+@layer components {
+  .bs-glass {
+    background: color-mix(in srgb, var(--color-bs-surface) 74%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-bs-border) 85%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent),
+      0 1px 2px rgb(17 16 31 / 0.05),
+      0 12px 32px -12px color-mix(in srgb, var(--color-bs-glow) 22%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  :root[data-theme='dark'] .bs-glass {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 16px 40px -16px color-mix(in srgb, var(--color-bs-glow) 40%, transparent);
+  }
+
+  .bs-glow {
+    box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--color-bs-glow) 65%, transparent);
+  }
+
+  .bs-glow:hover {
+    box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--color-bs-glow) 85%, transparent);
+  }
+
+  .bs-sidebar a[aria-current='page'] {
+    box-shadow: inset 3px 0 0 color-mix(in srgb, var(--color-bs-glow) 70%, #fff), 0 0 24px -6px color-mix(in srgb, var(--color-bs-glow) 55%, transparent);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .bs-glass {
+      background: var(--color-bs-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/*--- BAZA ---*/
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bs-workspace font-sans text-bs-text antialiased;
+    background-image:
+      radial-gradient(55rem 38rem at 88% -12%, color-mix(in srgb, var(--color-bs-glow) 16%, transparent), transparent 70%),
+      radial-gradient(40rem 30rem at 30% 110%, color-mix(in srgb, #ff4fd8 9%, transparent), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  /* Fokus: delikatny, ale widoczny (klawiatura). Pola formularzy — kolorowa ramka + miękka poświata zamiast grubego obrysu. */
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-bs-focus) 60%, transparent);
+    outline-offset: 2px;
+  }
+
+  :is(input, textarea, select):focus,
+  :is(input, textarea, select):focus-visible {
+    outline: none;
+    border-color: color-mix(in srgb, var(--color-bs-focus) 55%, transparent) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-bs-focus) 14%, transparent);
+  }
+
+  :is(input[type='checkbox'], input[type='radio'], input[type='file']):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-bs-focus) 60%, transparent);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .bs-sidebar :focus-visible {
+    outline-color: var(--color-bs-focus-dark);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*--- SIDEBAR: postać z dashboard.png zakotwiczona do dołu (1:1 przy 256 px, bez dodatkowego glow) ---*/
+@layer components {
+  .bs-sidebar {
+    background: linear-gradient(180deg, #11101f 0%, #17143a 55%, #1d1648 100%);
+  }
+
+  .bs-character {
+    aspect-ratio: 256 / 524;
+    background: url('../images/brainstormer/character.jpg') left bottom / 100% auto no-repeat;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+  }
+
+  @media (max-height: 820px) {
+    .bs-character {
+      display: none;
+    }
+  }
+}
+
+/*--- EDYTOR PLANSZ (etap 11) ---*/
+/* Plansza 16:9 w jednostkach kontenera: ta sama geometria przy każdej szerokości ekranu (pomiar przepełnienia). */
+@layer components {
+  .bs-ed-zoom {
+    width: var(--zoom, 100%);
+    margin-inline: auto;
+  }
+
+  /* Plansza: wspólny arkusz resources/css/bstorm-slide.css; tu tylko stany edytora. */
+  [data-bs-ed-canvas] .bs-slide,
+  .bs-ed-measure .bs-slide,
+  [data-bs-ed-previewing] .bs-slide {
+    border: 1px solid var(--color-bs-border-strong);
+    border-radius: 0.5rem;
+  }
+
+  .bs-b[tabindex] {
+    cursor: pointer;
+    border: 1px dashed transparent;
+    outline-offset: 2px;
+  }
+
+  .bs-b[tabindex]:hover,
+  .bs-b.is-selected {
+    border-color: var(--s-accent);
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--s-accent) 10%, transparent);
+  }
+
+  .bs-slide.is-scope {
+    outline: 3px solid var(--color-bs-warning);
+    outline-offset: 2px;
+  }
+
+  .bs-ed-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex-shrink: 0;
+    width: 3.5rem;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    padding: 2px;
+    border: 1px solid var(--color-bs-border-strong);
+    border-radius: 3px;
+    background: var(--color-bs-surface);
+    font-size: 0.45rem;
+    line-height: 1.1;
+    color: var(--color-bs-muted);
+  }
+
+  .bs-ed-mini span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: var(--color-bs-workspace);
+  }
+
+  .bs-ed-mini.is-scope {
+    outline: 3px solid var(--color-bs-warning);
+    outline-offset: 1px;
+  }
+
+  .bs-ed-measure {
+    position: absolute;
+    left: -10000px;
+    top: 0;
+    width: 960px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .bs-editor.is-preview .bs-ed-panel {
+    display: none;
+  }
+
+  .bs-editor.is-preview .bs-ed-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

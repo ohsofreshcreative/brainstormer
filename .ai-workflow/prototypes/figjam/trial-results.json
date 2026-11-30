@@ -1,0 +1,67 @@
+[
+ {
+  "name": "T1 eksport app_to_figjam zgodny ze schematem",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "name": "T2 eksport pluginu figjam_to_app zgodny ze schematem",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "name": "T3 import tworzy odpowiedzi i mapowanie UUID<->node",
+  "status": "PASS",
+  "detail": "{\"rejected\": 0, \"created\": 3, \"updated\": 0, \"unchanged\": 0, \"conflicts\": 0, \"missing_on_board\": 0}"
+ },
+ {
+  "name": "T3b mapowanie question UUID <-> sticky node",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "T4 reimport bez zmian = no-op",
+  "status": "PASS",
+  "detail": "{\"rejected\": 0, \"created\": 0, \"updated\": 0, \"unchanged\": 3, \"conflicts\": 0, \"missing_on_board\": 0}"
+ },
+ {
+  "name": "T5 edycja na boardzie -> update z wersją",
+  "status": "PASS",
+  "detail": "{\"rejected\": 0, \"created\": 0, \"updated\": 1, \"unchanged\": 2, \"conflicts\": 0, \"missing_on_board\": 0}"
+ },
+ {
+  "name": "T6 obustronna edycja -> konflikt bez nadpisania",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "T6b rozstrzygnięcie konfliktu wyborem operatora",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "T7 usunięty node nie usuwa odpowiedzi",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "T8 obce question_id odrzucone (brak importu całego boardu)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "T8b inny project_id odrzucony",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "T9 niepoprawny payload odrzucony schematem",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "T10 treść ze sticky zapisana jako dane (escapowanie przy renderze)",
+  "status": "PASS",
+  "detail": "brak wykonania; escapowanie po stronie widoku"
+ }
+]

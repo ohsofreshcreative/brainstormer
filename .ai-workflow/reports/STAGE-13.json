@@ -1,0 +1,285 @@
+{
+  "stage_id": "13",
+  "status": "done",
+  "scope": "local",
+  "live_status": "not_verified",
+  "live_breakdown": [
+    "ai",
+    "figjam"
+  ],
+  "date": "2026-11-10",
+  "environment": {
+    "url": "http://brainstormer.local/brainstormer/",
+    "db": "local (MySQL 8.4), migracja 0010",
+    "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+    "git_head": "513488a (zmiany niezacommitowane)",
+    "browser_for_tests": "chrome-headless-shell 158.0.8127.18 (Playwright 1254), playwright-core 1.65.0",
+    "pdf_renderer": "Node 26 + playwright-core 1.65.0 + chrome-headless-shell 158.0.8127.18 (resources/pdf/renderer.json)",
+    "services_note": "Strona Brainstormer była zatrzymana w Local; za zgodą operatora („dawaj dalej”) mysqld, php-fpm i nginx tej strony uruchomiono w tle z jej konfiguracji Local",
+    "test_dataset": "syntetyczne: projekty TEST-* (sprzątane po testach), konta bstorm_test_*",
+    "hardware": "Apple M1 Pro / 32 GB"
+  },
+  "summary": "QA i przekazanie: E2E obu wariantów (tylko UX; FigJam→marketing→UX) z weryfikacją DB/źródeł/PDF, zmiana wspólnego faktu bez nadpisania poprawek, restart workera SIGKILL, backup/restore na dodatkowym środowisku, pomiar syntetycznego datasetu z budżetem, stronicowanie list i indeksy (0010), dokumentacja operatora/użytkownika i RELEASE_READINESS. Gotowość lokalna TAK; live NOT_VERIFIED (AI nieskonfigurowane, FigJam bez realnego boardu).",
+  "changed_files": [
+    "app/Brainstormer/Database/Migrations/M0010ListIndexes.php (nowy)",
+    "app/Brainstormer/Database/Migrator.php",
+    "app/Brainstormer/Support/Paging.php (nowy)",
+    "app/Brainstormer/Projects/ProjectRepository.php",
+    "app/Brainstormer/Knowledge/KnowledgeRepository.php",
+    "app/Brainstormer/Http/ProjectsController.php",
+    "app/Brainstormer/Http/KnowledgeController.php",
+    "resources/views/components/bstorm/pagination.blade.php (nowy)",
+    "resources/views/brainstormer/projects/index.blade.php",
+    "resources/views/brainstormer/knowledge/index.blade.php",
+    "tests/brainstormer/e2e_workflows.php (nowy)",
+    "tests/brainstormer/http_pagination.sh (nowy)",
+    "tests/brainstormer/worker_restart.sh (nowy)",
+    "tests/brainstormer/perf_dataset.php (nowy)",
+    "tests/brainstormer/perf_http.sh (nowy)",
+    "public/build/** (yarn build)",
+    ".ai-workflow/USER_GUIDE.md (nowy)",
+    ".ai-workflow/OPERATIONS.md (nowy)",
+    ".ai-workflow/RELEASE_READINESS.md (nowy)",
+    ".ai-workflow/AUDIT.md",
+    ".ai-workflow/DATA_MODEL.md",
+    ".ai-workflow/TEST_COMMANDS.md",
+    ".ai-workflow/PROGRESS.md",
+    ".ai-workflow/samples/stage13/",
+    ".ai-workflow/ui-reference/stage13/"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "status": "PASS",
+      "evidence": [
+        "E2E A1–A10 (tylko UX) i B1–B10 (FigJam fixture → marketing → UX) z weryfikacją DB, źródeł i PDF; 23/23 PASS",
+        "G1–G9 z rzeczywistymi wynikami; FigJam live i AI live raportowane jako NOT_RUN/BLOCKED, nie PASS"
+      ]
+    },
+    {
+      "id": "C2",
+      "status": "PASS",
+      "evidence": [
+        "B7: zmiana wspólnego faktu → stale w obu raportach, hashe treści i ręczne poprawki bez zmian",
+        "A6: 409 przy konflikcie, poprawka zachowana; X1 izolacja projektów; P7/K4 viewer bez członkostwa; worker_restart: brak duplikatów i częściowych zapisów po SIGKILL"
+      ]
+    },
+    {
+      "id": "C3",
+      "status": "PASS",
+      "evidence": [
+        "Backup pre-0010 → restore (checksumy zgodne) i dodatkowe środowisko bstorm_restore_env: aplikacja WP-CLI na odtworzonej bazie, migrate idempotentne, SHA rewizji/snapshotów zgodne",
+        "Resume: worker_restart W0–W5, e2e B8",
+        "Komendy z OPERATIONS.md wykonane kontrolnie; metryki z opisem datasetu i sprzętu (AUDIT.md, samples/stage13/perf-*.json)"
+      ]
+    },
+    {
+      "id": "C4",
+      "status": "PASS",
+      "evidence": [
+        "RELEASE_READINESS.md: macierz local/contract/live; lokalnie gotowe, live NOT_VERIFIED",
+        "Blockery ai_live i figjam_live z właścicielem i kolejnym krokiem"
+      ]
+    },
+    {
+      "id": "G1",
+      "status": "PASS",
+      "evidence": [
+        "Zmiany tylko w motywie Brainstormer; bez commitów, push, deployu i aktywacji integracji; HUNTER/Guesstimate/Fill Me In/Christie nietknięte"
+      ]
+    },
+    {
+      "id": "G2",
+      "status": "PASS",
+      "evidence": [
+        "Regresja HTTP: CSRF 403, IDOR → 404, XSS escapowany (m.in. P5 ?strona=<script>), viewer bez zapisu, cofnięcie członkostwa, nieautoryzowane job/export ID"
+      ]
+    },
+    {
+      "id": "G3",
+      "status": "PASS",
+      "evidence": [
+        "Migracja 0010 (wyłącznie indeksy) po backupie local-20261110-1259-pre-0010.sql poza repo i restore na bazie testowej (39 tabel, checksum zgodny); idempotentna; bez resetów DB/Git"
+      ]
+    },
+    {
+      "id": "G4",
+      "status": "PASS",
+      "evidence": [
+        "Prompt injection / niezaufane dane: zestawy ai, figjam, sources PASS; renderer bez sieci (X3, export_integration); dane wyłącznie syntetyczne TEST-*, bez Vakpol"
+      ]
+    },
+    {
+      "id": "G5",
+      "status": "PASS",
+      "evidence": [
+        "Regresja 43/43 (php -l, node --check, bash -n, yarn build, integracja, HTTP, UI)"
+      ]
+    },
+    {
+      "id": "G6",
+      "status": "PASS",
+      "evidence": [
+        "UI headless ui_check + ui_stage02–12: 1440/1024/768/375, klawiatura, focus — 631 PASS; paginacja z aria-current/aria-live"
+      ]
+    },
+    {
+      "id": "G7",
+      "status": "PASS",
+      "evidence": [
+        "Statusy z bazy; stronicowanie z licznikiem „X–Y z N” bez cichego ucinania; logi bez treści dokumentów i sekretów"
+      ]
+    },
+    {
+      "id": "G8",
+      "status": "PASS",
+      "evidence": [
+        "USER_GUIDE.md, OPERATIONS.md, RELEASE_READINESS.md, AUDIT (budżet), DATA_MODEL, TEST_COMMANDS, PROGRESS; STAGE-13.md/.json"
+      ]
+    },
+    {
+      "id": "G9",
+      "status": "PASS",
+      "evidence": [
+        "Etapy 00–12 done; AI tylko FIXTURE (0 wywołań zewnętrznych); brak zapisu do FigJam"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "E2E oba warianty workflow",
+      "command": "WP eval-file tests/brainstormer/e2e_workflows.php <fixtures> <out>",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "23/23 PASS; 3 PDF (22/26/22 str.) w samples/stage13/; przegląd 70 stron OK"
+      ]
+    },
+    {
+      "name": "FigJam live round-trip",
+      "command": "scenariusz FIGJAM_CONNECTOR.md › Akceptacja live",
+      "exit_code": null,
+      "mode": "live",
+      "status": "NOT_RUN",
+      "evidence": [
+        "brak testowego boardu i importu pluginu (blocker 07)"
+      ]
+    },
+    {
+      "name": "Kontrakt AI live",
+      "command": "WP bstorm ai contract",
+      "exit_code": 0,
+      "mode": "live",
+      "status": "NOT_RUN",
+      "evidence": [
+        "NOT_RUN: brak pełnej konfiguracji live"
+      ]
+    },
+    {
+      "name": "Stronicowanie list (HTTP)",
+      "command": "bash tests/brainstormer/http_pagination.sh …",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "SUMMARY pass=11 fail=0"
+      ]
+    },
+    {
+      "name": "Restart workera (SIGKILL)",
+      "command": "bash tests/brainstormer/worker_restart.sh …",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "SUMMARY pass=6 fail=0"
+      ]
+    },
+    {
+      "name": "Backup/restore + dodatkowe środowisko",
+      "command": "backup_restore.sh pre-0010; restore_env.sh (bstorm_restore_env)",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "39 tabel, checksum zgodny; migrate idempotentne; revision_hash_mismatch=0, export_snapshot_hash_mismatch=0, orphans=0; baza usunięta"
+      ]
+    },
+    {
+      "name": "Pomiar datasetu",
+      "command": "perf_dataset.php setup/measure/cleanup; perf_http.sh",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "samples/stage13/perf-dataset.json, perf-http.json, perf-renderer.json; budżet w AUDIT.md"
+      ]
+    },
+    {
+      "name": "Regresja etapów 01–13",
+      "command": "regress.sh (43 zestawy)",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "43/43 exit=0, 0 FAIL w logach; UI 631 PASS"
+      ]
+    },
+    {
+      "name": "Build i lint",
+      "command": "yarn build; php -l; node --check; bash -n",
+      "exit_code": 0,
+      "mode": "local",
+      "status": "PASS",
+      "evidence": [
+        "bez błędów"
+      ]
+    }
+  ],
+  "migrations": {
+    "applied": [
+      "0010 (indeksy list: projects.status_updated, sources.project_status_updated)"
+    ],
+    "backup_evidence": "/Users/Arek/Websites/brainstormer/backups/local-20261110-1259-pre-0010.sql (poza repo, 0600)",
+    "restore_evidence": "restore na bstorm_restore_test (39 tabel, checksum zgodny) oraz dodatkowe środowisko bstorm_restore_env z aplikacją WP-CLI; obie bazy usunięte"
+  },
+  "blockers": [
+    {
+      "scope": "ai_live",
+      "reason": "AI live nieskonfigurowane (brak dostawcy, klucza, cen, budżetów i DATA_SCOPE_ACK).",
+      "owner": "właściciel produktu / operator",
+      "required_action": "Decyzja o dostawcy, zakresie danych i budżecie; stałe w wp-config.php poza repo; potem wp bstorm ai contract → PASS"
+    },
+    {
+      "scope": "figjam_live",
+      "reason": "Realny round-trip FigJam niewykonany (blocker z etapu 07).",
+      "owner": "operator",
+      "required_action": "Testowy board + zgoda na zapis; import connectors/figjam/manifest.json w Figma desktop; scenariusz FIGJAM_CONNECTOR.md › Akceptacja live"
+    }
+  ],
+  "risks": [
+    "Pickery projektów w innych modułach ograniczone do 200 bez komunikatu (istniejące); listy projektów i wiedzy stronicowane.",
+    "Sesja Discovery 100 pytań = 383 KB HTML; przy wzroście stronicować sekcje.",
+    "Plakietki pochodzenia drukowane na blokach PDF, także na okładce — do decyzji właściciela.",
+    "chrome-headless-shell z cache Playwright użytkownika — na serwerze przypięta rewizja 1254 lub BSTORM_CHROME_BIN.",
+    "WP-Cron wykonuje joby przy dowolnym żądaniu (także WP-CLI) — produkcyjnie systemowy cron/launchd + DISABLE_WP_CRON.",
+    "Brak automatycznej retencji logów jobów/AI/aktywności (propozycja 90 dni).",
+    "Usługi strony Local uruchomione ręcznie w tle — po restarcie komputera uruchomić stronę w Local.",
+    "Plik key (prywatny klucz) śledzony w Git — decyzja właściciela (poza roadmapą)."
+  ],
+  "fixed_during_stage": [
+    "Paging: niepoprawny numer strony (np. -5<script>) był przycinany przez absint — teraz strona 1 (ctype_digit)."
+  ],
+  "resume": {
+    "next_step": "Roadmapa zakończona lokalnie; kolejne działania to blockery live (operator) — RELEASE_READINESS.md §3",
+    "checkpoint": ".ai-workflow/reports/STAGE-13.json"
+  },
+  "runtime": {
+    "model": "claude-opus-5-5",
+    "effort": "default",
+    "ai_mode": "fixture",
+    "external_calls": 0
+  },
+  "deployed": false
+}

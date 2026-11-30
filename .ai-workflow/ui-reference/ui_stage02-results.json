@@ -1,0 +1,422 @@
+[
+ {
+  "name": "F1 brak bannera „style niezbudowane”",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "F2 font Inter załadowany",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "F3 polskie znaki bez fallbacku",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H projekty @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H postep @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H discovery @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/komponenty @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/stany @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/discovery @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/ux @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/marketing @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/edytor @1440 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H projekty @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H postep @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H discovery @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/komponenty @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/stany @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/discovery @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/ux @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/marketing @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/edytor @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H projekty @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H postep @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H discovery @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/komponenty @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/stany @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/discovery @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/ux @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/marketing @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/edytor @768 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H projekty @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H postep @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H discovery @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/komponenty @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/stany @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/discovery @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/ux @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/marketing @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "H wzorce/edytor @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K1 pierwszy Tab = skip link (widoczny)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K2 skip link → main",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K3 kolejność Tab: skip → logo → nawigacja",
+  "status": "PASS",
+  "detail": "Przejdź do treści | Brainstormer | Projekty | Discovery | Wiedza | UX Strategy"
+ },
+ {
+  "name": "K4 widoczny focus (outline)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K5 tabs: strzałka w prawo wybiera kolejną zakładkę",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K6 tabs: End → ostatnia",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K7 drawer: otwarty, fokus w środku",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K8 drawer: pułapka fokusu",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K9 drawer: Esc zamyka i wraca do przycisku",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K10 zamknięty drawer niewidoczny dla fokusu",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "K11 niegotowa akcja ma widoczne wyjaśnienie",
+  "status": "PASS",
+  "detail": "Generowanie AI pojawi się w etapie 05."
+ },
+ {
+  "name": "M1 sidebar ukryty na 390",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "M2 Menu otwiera nawigację, fokus w panelu",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "M3 Esc zamyka menu i wraca do przycisku Menu",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "M4 768: inspektor edytora jako drawer",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "Z projekty tekst 200% @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "Z wzorce/stany tekst 200% @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "Z wzorce/edytor tekst 200% @1280 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "Z projekty tekst 200% @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "Z wzorce/stany tekst 200% @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "Z wzorce/edytor tekst 200% @390 bez poziomego scrolla",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "A1 odświeżenie z API: ok/stale",
+  "status": "PASS",
+  "detail": "Stan aktualny — zgodny z ostatnim importem."
+ },
+ {
+  "name": "A2 błąd API: komunikat error w aria-live",
+  "status": "PASS",
+  "detail": "Nie udało się pobrać stanu (błąd połączenia z API). Spróbuj ponownie."
+ },
+ {
+  "name": "A3 przycisk znów aktywny po błędzie",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "C tekst nagłówka ≥ 4.5",
+  "status": "PASS",
+  "detail": "14.91"
+ },
+ {
+  "name": "C tekst wyciszony (hint) ≥ 4.5",
+  "status": "PASS",
+  "detail": "5.35"
+ },
+ {
+  "name": "C błąd pola ≥ 4.5",
+  "status": "PASS",
+  "detail": "6.57"
+ },
+ {
+  "name": "C przycisk główny ≥ 4.5",
+  "status": "PASS",
+  "detail": "5.1"
+ },
+ {
+  "name": "C link nawigacji (sidebar) ≥ 4.5",
+  "status": "PASS",
+  "detail": "8.87"
+ },
+ {
+  "name": "C aktywny link nawigacji ≥ 4.5",
+  "status": "PASS",
+  "detail": "15.22"
+ },
+ {
+  "name": "C status demo ≥ 4.5",
+  "status": "PASS",
+  "detail": "5.77"
+ },
+ {
+  "name": "C status done ≥ 4.5",
+  "status": "PASS",
+  "detail": "5.36"
+ },
+ {
+  "name": "C status stale ≥ 4.5",
+  "status": "PASS",
+  "detail": "5.75"
+ },
+ {
+  "name": "C status failed ≥ 4.5",
+  "status": "PASS",
+  "detail": "5.75"
+ },
+ {
+  "name": "C status pending ≥ 4.5",
+  "status": "PASS",
+  "detail": "4.88"
+ },
+ {
+  "name": "C status running ≥ 4.5",
+  "status": "PASS",
+  "detail": "6.05"
+ },
+ {
+  "name": "R1 reduced motion: animacje wyłączone",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "V1 viewer: brak Szablonów i Ustawień w menu",
+  "status": "PASS",
+  "detail": "Projekty,Discovery,Wiedza,UX,Marketing,Postęp,Widoki"
+ },
+ {
+  "name": "V2 viewer: brak przycisku „Nowy projekt”",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "V3 viewer: /ustawienia → 403 ze stanem forbidden",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "name": "V4 operator: Szablony i Ustawienia w menu",
+  "status": "PASS",
+  "detail": ""
+ }
+]

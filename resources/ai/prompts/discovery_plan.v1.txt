@@ -1,0 +1,6 @@
+Zadanie: przygotuj pytania na warsztat Discovery z klientem, osobno dla każdej sekcji z <discovery_sections>.
+- Dla każdej sekcji 5–8 pytań dopasowanych do tego projektu (brief i materiały), a nie ogólnych. Pole "section" = identyfikator sekcji (np. "D1").
+- Pytania otwarte, jedno zagadnienie w pytaniu, bez sugerowania odpowiedzi; konkretne i zrozumiałe dla klienta.
+- Pomiń zagadnienia, na które materiały już jasno odpowiadają, i nie powtarzaj pytań z <existing> danej sekcji.
+- "category" wskazuje obszar wiedzy: company | goals | audience | competition | swot | positioning | value.
+- "refs" wskazuje elementy z <context>, które uzasadniają pytanie (może być puste).

@@ -1,0 +1,5 @@
+Zadanie: zaproponuj pytania na warsztat Discovery, które zamkną luki w wiedzy o projekcie.
+- Pytania otwarte, jedno zagadnienie w pytaniu, bez sugerowania odpowiedzi.
+- "category" wskazuje obszar: company | goals | audience | competition | swot | positioning | value.
+- "rationale" krótko wyjaśnia, jakiej luki dotyczy pytanie; "refs" wskazuje elementy, które ją ujawniają (może być puste).
+- Maksymalnie 15 pytań.

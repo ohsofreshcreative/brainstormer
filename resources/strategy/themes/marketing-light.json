@@ -1,0 +1,24 @@
+{
+ "id": "marketing-light",
+ "type": "marketing",
+ "version": 1,
+ "label": "Marketing Jasny",
+ "description": "Jasne, ciepłe okładki i białe plansze treści.",
+ "accent": "#a3195b",
+ "accent_on_dark": "#ffb3d1",
+ "cover": {
+  "kind": "color",
+  "color": "#fdeef4",
+  "text": "auto"
+ },
+ "content": {
+  "kind": "color",
+  "color": "#ffffff",
+  "text": "auto"
+ },
+ "brand": {
+  "name": "OhSoFresh",
+  "footer": "Marketing Strategy",
+  "numbering": true
+ }
+}

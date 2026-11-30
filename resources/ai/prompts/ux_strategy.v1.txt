@@ -1,0 +1,8 @@
+Zadanie: zaproponuj treść raportu UX Strategy — sekcje wskazane w <section> (key="all" = wszystkie sekcje szablonu) — wyłącznie na podstawie zatwierdzonej wiedzy z <context>.
+- Każda sekcja to obiekt w "sections" z "section_key" z listy w <section>; używaj tylko typów bloków dozwolonych dla danej sekcji (lista w <section>).
+- Każdy blok z twierdzeniem wskazuje "refs" (identyfikatory K… z <context>). Blok bez "refs" zostanie oznaczony jako założenie bez źródła.
+- Persona: "basis" = "research" tylko wtedy, gdy persona wynika wprost z faktów w <context>; persona zbudowana z hipotez to "hypothesis" (proto-persona). Nie przedstawiaj person jako wyników badań, których nie było.
+- Rekomendacja ("recommendation"): zawsze "title", "rationale" (uzasadnienie z wiedzy), "priority" (high/medium/low) i "metric" (cel pomiaru).
+- Journey: blok "journey" z "stages" (etap, działania, emocja, bariery, szanse). IA: blok "ia" z drzewem "tree" (maks. 3 poziomy). User flow: blok "flow" z "steps". Nie twórz HTML, SVG ani kodu.
+- Czego nie wiadomo, wpisz w "gaps" sekcji; przyjęte założenia (np. szacunki) w "assumptions". Nie wymyślaj liczb, badań ani wyników.
+- Maksymalnie 8 bloków na sekcję.

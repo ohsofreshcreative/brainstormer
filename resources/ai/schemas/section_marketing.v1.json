@@ -1,0 +1,144 @@
+{
+ "$id": "section_marketing.v1",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "section_key",
+  "title",
+  "blocks"
+ ],
+ "properties": {
+  "section_key": {
+   "enum": [
+    "segmentation",
+    "targeting",
+    "communication",
+    "channels",
+    "funnel",
+    "campaigns",
+    "schedule",
+    "kpi"
+   ]
+  },
+  "title": {
+   "type": "string",
+   "minLength": 3,
+   "maxLength": 190
+  },
+  "blocks": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 8,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "type"
+    ],
+    "properties": {
+     "type": {
+      "enum": [
+       "text",
+       "list",
+       "card",
+       "table",
+       "persona",
+       "swot",
+       "journey",
+       "ia"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 190
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 4000
+     },
+     "items": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+       "type": "string",
+       "maxLength": 500
+      }
+     },
+     "columns": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "maxLength": 120
+      }
+     },
+     "rows": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+       "type": "array",
+       "maxItems": 8,
+       "items": {
+        "type": "string",
+        "maxLength": 500
+       }
+      }
+     },
+     "quadrants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "strengths",
+       "weaknesses",
+       "opportunities",
+       "threats"
+      ],
+      "properties": {
+       "strengths": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+         "type": "string",
+         "maxLength": 300
+        }
+       },
+       "weaknesses": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+         "type": "string",
+         "maxLength": 300
+        }
+       },
+       "opportunities": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+         "type": "string",
+         "maxLength": 300
+        }
+       },
+       "threats": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+         "type": "string",
+         "maxLength": 300
+        }
+       }
+      }
+     },
+     "refs": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      }
+     }
+    }
+   }
+  }
+ }
+}

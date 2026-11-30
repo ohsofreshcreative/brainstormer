@@ -1,0 +1,28 @@
+/* Strony A4 podsumowania warsztatu (podgląd w aplikacji i PDF). 210×297 mm, tło na całą stronę. */
+.bs-a4 {
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  padding: 22mm 20mm 18mm;
+  overflow: hidden;
+  background: #fff center / cover no-repeat;
+  color: #1b1f24;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  page-break-after: always;
+  break-after: page;
+}
+.bs-a4:last-child { page-break-after: auto; break-after: auto; }
+.bs-a4-body { height: calc(297mm - 40mm - 8mm); overflow: hidden; }
+.bs-a4-head { margin-bottom: 10mm; }
+.bs-a4-kicker { margin: 0 0 3mm; font-size: 9pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.bs-a4 h1 { margin: 0; font-size: 26pt; line-height: 1.15; font-weight: 700; }
+.bs-a4-sub { margin: 3mm 0 0; font-size: 12pt; opacity: .8; }
+.bs-a4-section { margin-bottom: 7mm; }
+.bs-a4 h2 { margin: 0 0 2.5mm; font-size: 14pt; line-height: 1.25; font-weight: 600; }
+.bs-a4 p { margin: 0 0 2.5mm; }
+.bs-a4 ul { margin: 0 0 2.5mm; padding-left: 5mm; }
+.bs-a4 li { margin-bottom: 1mm; }
+.bs-a4-foot { position: absolute; left: 20mm; right: 20mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8pt; opacity: .6; }

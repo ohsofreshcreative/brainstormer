@@ -1,0 +1,222 @@
+{
+ "stage_id": "04",
+ "status": "done",
+ "scope": "local",
+ "live_status": "not_configured",
+ "live_breakdown": [
+  "figjam",
+  "ai",
+  "christie_api"
+ ],
+ "date": "2026-11-10",
+ "environment": {
+  "url": "http://brainstormer.local/brainstormer/",
+  "db": "local (MySQL 8.4.0), migracja 0003_knowledge",
+  "git_root": "/Users/Arek/Websites/brainstormer/app/public/wp-content/themes/brainstormer",
+  "git_head": "513488a (zmiany niezacommitowane)",
+  "browser_for_tests": "chrome-headless-shell (Playwright cache 1254), playwright-core poza repo",
+  "test_dataset": "syntetyczne: fixtures srcfix (notes.txt), projekty TEST-S04* (usunięte po testach), konta bstorm_test_*"
+ },
+ "summary": "Wspólna baza wiedzy projektu: wpisy z niemutowalnymi rewizjami (typ fact/hypothesis/recommendation/gap, 7 kategorii, status review/approved/rejected, subiektywna ocena pewności niezależna od zatwierdzenia), referencje do konkretnego fragmentu materiału (wersja+strona/wiersze+cytat) lub notatki, walidowane w obrębie projektu; fakt wymaga źródła, pozostałe typy mają jawny brak evidence. Ręczna edycja bez Discovery, przegląd, historia i porównanie rewizji (diff). Optimistic locking z SELECT FOR UPDATE: przegrany zapis trafia do zapisów odłożonych (nic nie ginie), decyzja zastosuj/odrzuć. Snapshot = rewizja projektu (zatwierdzone rewizje + SHA-256). Zależności wiedza → sekcja raportu: zmiana zatwierdzenia tworzy zdarzenie i znaczniki stale dla sekcji UX i marketing bez zmiany ich treści. Konflikty źródeł z rozstrzygnięciem i uzasadnieniem.",
+ "changed_files": [
+  "app/Brainstormer/Database/Migrations/M0003Knowledge.php, Migrator.php",
+  "app/Brainstormer/Knowledge/* (Catalog, KnowledgeRepository, KnowledgeService, SourceRefs, SnapshotService, DependencyService, ConflictService, EditConflictException)",
+  "app/Brainstormer/Support/TextDiff.php",
+  "app/Brainstormer/Http/KnowledgeController.php, ProjectsController.php, Router.php; Support/Navigation.php; Projects/NoteService.php (note_in_use)",
+  "resources/views/brainstormer/knowledge/**, projects/source.blade.php, components/bstorm/status.blade.php",
+  "tests/brainstormer/knowledge_integration.php, http_knowledge.sh, ui_stage04.mjs, cleanup_test_projects.php (tabele wiedzy)",
+  ".ai-workflow/KNOWLEDGE_SCHEMA.md, DATA_MODEL.md, TEST_COMMANDS.md, ui-reference/stage04/ (25 png)",
+  "public/build/** (yarn build)"
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "status": "PASS",
+   "evidence": [
+    "K1–K3, K6–K7: każda rewizja ma typ, numer, status i evidence sourced albo jawne none; fakt bez źródła → 422 (K2, W4 z komunikatem przy polu)",
+    "K5 ×5, W6: source_ref z innego projektu, nieistniejący fragment, zmyślony token, URL → 422 ref_outside_project",
+    "źródło wskazuje fragment: wersja materiału + strona/wiersze + kopia cytatu (K3, W8, S1 UI)",
+    "ocena pewności nie zmienia typu ani statusu (K6–K7)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C2",
+   "status": "PASS",
+   "evidence": [
+    "R1–R3, W15, P1: historia rewizji niemutowalna, porównanie diff",
+    "S1–S2, W19, SN2: snapshot po edycji i zmianie zatwierdzenia odtwarza dawną treść; S3: naruszenie wykryte SHA-256",
+    "L1–L5, W10–W14, UI L1–L2: dwie sesje z tej samej wersji → zapis A zapisany, zapis B odłożony z pełną treścią i wersją bazową, zastosowany jako rewizja 3 — obie w historii",
+    "L6: 3 równoległe procesy → dokładnie 1 rewizja + 2 odłożone (zero utraty)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "C3",
+   "status": "PASS",
+   "evidence": [
+    "D3: zatwierdzenie zmiany wspólnego celu → znaczniki stale dla sekcji UX i marketing (to samo zdarzenie)",
+    "D5, D7: hash tabeli sekcji z ręcznymi poprawkami identyczny przed i po (approve i withdrawn)",
+    "D2: zapis bez zatwierdzenia nie oznacza stale; D4: sekcja zależna od innego wpisu nieoznaczona; D6: acknowledge zamyka tylko jeden znacznik"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G1",
+   "status": "PASS",
+   "evidence": [
+    "zmiany wyłącznie w motywie Brainstormer (app/Brainstormer, widoki, tests, .ai-workflow, public/build)",
+    "HUNTER, Guesstimate, Fill Me In, Christie nietknięte; brak commit/push/deploy"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G2",
+   "status": "PASS",
+   "evidence": [
+    "ProjectPolicy: viewer-członek odczyt bez akcji zapisu, POST 403 (A1, W30–W33, V2–V4); brak członkostwa 404 (W26, W29, V1)",
+    "IDOR: wpis/snapshot/konflikt/refs innego projektu → null/404 (A3, A4, W27, W28)",
+    "nonce na każdym POST (W3 403); XSS w tytule/treści escapowany (W9)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G3",
+   "status": "PASS",
+   "evidence": [
+    "migracja 0003_knowledge addytywna, idempotentna (drugi przebieg bez zmian)",
+    "backup pre: backups/local-20261110-0612-pre0003.sql (557051 B, sha256 3a9a8f356ef671f4…), restore 12 tabel bstorm zgodny",
+    "backup post: local-20261110-0613-post0003.sql (570921 B), restore 22 tabele zgodne; baza testowa usunięta"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G4",
+   "status": "PASS",
+   "evidence": [
+    "tylko dane syntetyczne; projekty TEST-S04* usunięte, tabele wiedzy i storage puste po testach",
+    "audyt z UUID i numerami rewizji bez treści (H1); treść materiałów traktowana jako dane; brak ładowania URL (token URL odrzucony)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G5",
+   "status": "PASS",
+   "evidence": [
+    "php -l app/Brainstormer i tests OK, bash -n, node --check, kompilacja Blade OK, yarn build OK, composer validate OK"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G6",
+   "status": "PASS",
+   "evidence": [
+    "ui_stage04 78/78: klawiatura (formularz, przegląd), stany empty/error/stale/forbidden, 11 widoków × 4 szerokości, tekst 200%, kontrast 4.88–14.39, aria-invalid i komunikaty przy polach, diff oznaczony tekstem nie tylko kolorem",
+    "regresja ui_check 12/12, ui_stage02 84/84, ui_stage03 54/54"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G7",
+   "status": "PASS",
+   "evidence": [
+    "braki jawne: ⚠ Brak evidence, brak zatwierdzonej rewizji, zatwierdzenie zablokowane konfliktem z wyjaśnieniem, sekcje raportów pojawią się w etapach 09–10; UI potwierdzania stale w etapie 11 (API gotowe)"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G8",
+   "status": "PASS",
+   "evidence": [
+    "STAGE-04.md/json zgodne; KNOWLEDGE_SCHEMA.md, DATA_MODEL.md, TEST_COMMANDS.md, PROGRESS.md zaktualizowane"
+   ],
+   "reason": null
+  },
+  {
+   "id": "G9",
+   "status": "PASS",
+   "evidence": [
+    "03 done przed rozpoczęciem; pełna regresja 01–03 zielona"
+   ],
+   "reason": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "integracja etapu 04",
+   "command": "WP eval-file tests/brainstormer/knowledge_integration.php <scratch>/srcfix",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "45/45 PASS"
+   ]
+  },
+  {
+   "name": "HTTP etapu 04",
+   "command": "bash tests/brainstormer/http_knowledge.sh <konta> <scratch>/srcfix <scratch>/hk <wp.sh>",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "34/34 PASS"
+   ]
+  },
+  {
+   "name": "UI etapu 04",
+   "command": "node tests/brainstormer/ui_stage04.mjs …",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "78/78 PASS"
+   ]
+  },
+  {
+   "name": "regresja 01–03",
+   "command": "integration.php, http_smoke.sh, sources_integration.php, http_sources.sh, pdf_real.php, ui_check.mjs, ui_stage02.mjs, ui_stage03.mjs",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "26/26, 23/23, 55/55, 38/38, 13/13, 12/12, 84/84, 54/54"
+   ]
+  },
+  {
+   "name": "lint i build",
+   "command": "php -l; bash -n; node --check; Blade compile; yarn build; composer validate",
+   "exit_code": 0,
+   "mode": "local",
+   "status": "PASS",
+   "evidence": [
+    "bez błędów"
+   ]
+  }
+ ],
+ "migrations": {
+  "applied": [
+   "0003_knowledge"
+  ],
+  "backup_evidence": "backups/local-20261110-0612-pre0003.sql (557051 B, sha256 3a9a8f356ef671f4…), restore testowy zgodny (12 tabel bstorm, checksum zgodny)",
+  "restore_evidence": "backups/local-20261110-0613-post0003.sql (570921 B), restore testowy 22 tabele zgodne, bstorm_restore_test usunięta"
+ },
+ "blockers": [],
+ "risks": [
+  "Sekcje raportów jeszcze nie istnieją — kontrakt DependencyService::link/staleFor/acknowledge testowany na tymczasowej tabeli sekcji; integracja w etapach 09–11",
+  "UI potwierdzania znaczników stale powstanie w edytorze raportu (etap 11)",
+  "Wybór źródeł w formularzu: do 300 fragmentów bieżących wersji materiałów",
+  "composer.json/lock i public/build do commitu po stronie użytkownika",
+  "Limity i retencja (ADR-001 pkt 8–9) wciąż do akceptacji właściciela"
+ ],
+ "resume": {
+  "next_step": "Etap 05: silnik generowania AI — wyniki AI zapisywać jako rewizje wiedzy origin=ai ze statusem review (nigdy auto-approve).",
+  "checkpoint": ".ai-workflow/reports/STAGE-04.json"
+ },
+ "runtime": {
+  "model_requested": null,
+  "model_resolved": "claude-opus-5-5",
+  "effort_requested": null,
+  "effort_resolved": null
+ },
+ "deployed": false
+}

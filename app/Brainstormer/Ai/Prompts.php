@@ -14,7 +14,7 @@ class Prompts
 	/** Wytyczne dopisywane przez administratora w Ustawieniach (kind → tekst); wchodzą do treści zadania i do `hash`. */
 	public const EXTRA_OPTION = 'bstorm_prompt_extra';
 
-	public const EXTRA_MAX = 4000;
+	public const EXTRA_MAX = 20000;
 
 	public const KINDS = [
 		'knowledge_synthesis' => ['label' => 'Synteza wiedzy (propozycje wpisów)', 'version' => 1, 'target' => 'knowledge', 'applies_in' => null],

@@ -262,7 +262,7 @@
           <form method="post" class="flex flex-col gap-3">
             <input type="hidden" name="_bstorm_nonce" value="{{ $nonce }}">
             <input type="hidden" name="do" value="summary_prompt">
-            <x-bstorm.field id="prompt-extra" name="prompt_extra" label="Dodatkowe wytyczne" type="textarea" rows="6" :maxlength="\App\Brainstormer\Ai\Prompts::EXTRA_MAX"
+            <x-bstorm.field id="prompt-extra" name="prompt_extra" label="Dodatkowe wytyczne" type="textarea" rows="12" :maxlength="\App\Brainstormer\Ai\Prompts::EXTRA_MAX"
               hint="Pisz zwykłym językiem, każda wytyczna w osobnej linii.">{{ $summaryPrompt['extra'] }}</x-bstorm.field>
             <div><x-bstorm.button type="submit">Zapisz wytyczne</x-bstorm.button></div>
           </form>

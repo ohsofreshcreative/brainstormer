@@ -83,7 +83,8 @@ class Renderer
 					$result = json_decode((string) file_get_contents($dir . '/result.json'), true) ?: [];
 
 					if (($result['status'] ?? '') === 'error') {
-						error_log('[bstorm renderer] error: ' . ($result['error'] ?? '?'));
+						preg_match('/^Max address space.*$/m', (string) @file_get_contents('/proc/self/limits'), $limit);
+						error_log('[bstorm renderer] error (' . trim($limit[0] ?? 'limit pamięci nieznany') . '): ' . ($result['error'] ?? '?'));
 					}
 				}
 

@@ -84,7 +84,9 @@ try {
   result.status = 'ok'
 } catch (e) {
   result.status = /Timeout/i.test(String(e?.name || e)) ? 'timeout' : 'error'
-  result.error = String(e?.message || e).slice(0, 300)
+  // Początek (co padło) + koniec (logi Chrome z przyczyną startu).
+  const msg = String(e?.message || e)
+  result.error = msg.length > 2000 ? msg.slice(0, 300) + ' … ' + msg.slice(-1700) : msg
 } finally {
   write()
   await browser?.close().catch(() => {})

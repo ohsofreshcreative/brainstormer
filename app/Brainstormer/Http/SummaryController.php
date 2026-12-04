@@ -6,13 +6,11 @@ use App\Brainstormer\Ai\AiConfig;
 use App\Brainstormer\Ai\GenerationService;
 use App\Brainstormer\Auth\ProjectPolicy;
 use App\Brainstormer\Discovery\SummaryService;
-use App\Brainstormer\Export\ExportService;
-use App\Brainstormer\Export\Renderer;
 use App\Brainstormer\Strategy\AssetService;
 use App\Brainstormer\Support\Tables;
 use App\Brainstormer\Support\ValidationException;
 
-/** /projekty/{p}/discovery/podsumowanie — notatki → AI → strony A4 z tłem → PDF dla klienta. */
+/** /projekty/{p}/discovery/podsumowanie — notatki → AI → strony A4 z tłem → wersja do druku (PDF z przeglądarki). */
 final class SummaryController
 {
 	public static function handle(int $userId, array $project): never
@@ -61,7 +59,7 @@ final class SummaryController
 		], $status);
 	}
 
-	/** PDF renderowany od razu (kilka sekund) tym samym izolowanym rendererem co raporty; pobranie pliku. */
+	/** Wersja do druku stron A4 — PDF zapisuje przeglądarka (okno drukowania otwiera się samo). */
 	public static function pdf(int $userId, array $project): never
 	{
 		if (! ProjectPolicy::canView($userId, (int) $project['id'])) {
@@ -74,47 +72,16 @@ final class SummaryController
 			Router::redirect(ProjectsController::projectUrl($project, 'discovery/podsumowanie'), 303);
 		}
 
-		$dir = ExportService::tmpRoot() . '/summary-' . wp_generate_uuid4();
-		wp_mkdir_p($dir);
-		chmod($dir, 0700);
-
-		try {
-			$renderer = Renderer::locate();
-			file_put_contents($dir . '/input.html', SummaryService::pdfHtml($project, $summary));
-			file_put_contents($dir . '/job.json', wp_json_encode([
-				'chrome' => $renderer['chrome'], 'expected_version' => $renderer['version'], 'timeout_ms' => (int) round(Renderer::timeout() * 1000),
-				'width' => 794, 'height' => 1123, 'overflow_limit' => 2,
-			]));
-			Renderer::run($renderer, $dir, (int) ceil(Renderer::timeout()) + 10, fn () => true);
-			$result = json_decode((string) @file_get_contents($dir . '/result.json'), true) ?: [];
-
-			if (($result['status'] ?? '') === 'overflow') {
-				$pages = implode(', ', array_column($result['overflow'], 'id'));
-				throw new ValidationException('overflow', 'Treść nie mieści się na stronie: ' . $pages . '. Skróć ją albo przenieś sekcję na nową stronę.', null, 422);
-			}
-
-			if (($result['status'] ?? '') !== 'ok' || ! is_file($dir . '/output.pdf')) {
-				throw new ValidationException('pdf_failed', 'Nie udało się przygotować PDF (' . ($result['status'] ?? 'błąd renderera') . ').', null, 500);
-			}
-
-			while (ob_get_level() > 0) {
-				ob_end_clean();
-			}
-
-			$name = sanitize_file_name('podsumowanie-warsztatu-' . $project['name'] . '.pdf');
-			status_header(200);
-			header('Content-Type: application/pdf');
-			header('Content-Disposition: attachment; filename="' . $name . '"');
-			header('Content-Length: ' . filesize($dir . '/output.pdf'));
-			header('Cache-Control: private, no-store');
-			header('X-Content-Type-Options: nosniff');
-			readfile($dir . '/output.pdf');
-			self::cleanup($dir);
-			exit;
-		} catch (\App\Brainstormer\Export\ExportError | ValidationException $e) {
-			self::cleanup($dir);
-			Router::redirect(add_query_arg('pdf_blad', rawurlencode($e->getMessage()), ProjectsController::projectUrl($project, 'discovery/podsumowanie')) . '#strony', 303);
+		while (ob_get_level() > 0) {
+			ob_end_clean();
 		}
+
+		status_header(200);
+		header('Content-Type: text/html; charset=utf-8');
+		header('Cache-Control: private, no-store');
+		header('X-Content-Type-Options: nosniff');
+		echo SummaryService::printHtml($project, $summary);
+		exit;
 	}
 
 	/** Domyślnie podpowiadamy odpowiedzi z warsztatu (pytanie → odpowiedź), żeby nie trzeba było ich przepisywać. */
@@ -165,16 +132,5 @@ final class SummaryController
 			LEFT JOIN ' . Tables::name('jobs') . ' j ON j.project_id = r.project_id AND j.idempotency_key = r.job_key WHERE r.project_id = %d AND r.uuid = %s',
 			$projectId, $uuid
 		), ARRAY_A) ?: null;
-	}
-
-	private static function cleanup(string $dir): void
-	{
-		foreach (['input.html', 'job.json', 'result.json', 'output.pdf', 'stdout.log', 'stderr.log'] as $f) {
-			@unlink($dir . '/' . $f);
-		}
-
-		Renderer::removeTree($dir . '/tmp');
-
-		@rmdir($dir);
 	}
 }

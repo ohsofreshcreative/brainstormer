@@ -125,7 +125,11 @@ final class SummaryService
 	}
 
 	/** Samodzielny dokument dla renderera PDF (bez skryptów i zasobów sieciowych). */
-	public static function pdfHtml(array $project, array $summary): string
+	/**
+	 * Wersja do druku: PDF zapisuje przeglądarka użytkownika („Zapisz jako PDF”). Serwer nie uruchamia Chrome —
+	 * na hostingu współdzielonym limit pamięci wirtualnej procesu PHP nie pozwala go wystartować.
+	 */
+	public static function printHtml(array $project, array $summary): string
 	{
 		$img = function (string $uuid) use ($project) {
 			$file = AssetService::file((int) $project['id'], $uuid);
@@ -133,9 +137,18 @@ final class SummaryService
 			return $file ? 'data:' . $file['mime'] . ';base64,' . base64_encode((string) file_get_contents($file['path'])) : '';
 		};
 
-		return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>bstorm-summary</title><style>' . ExportHtml::fontFaces()
-			. '@page{size:A4;margin:0}html,body{margin:0;padding:0}' . self::css() . '</style></head><body>'
-			. self::sheets($summary, (string) $project['name'], $img) . '</body></html>';
+		// Tytuł karty = domyślna nazwa pliku w oknie „Zapisz jako PDF”.
+		$title = esc_html(($summary['doc']['title'] ?? '') !== '' ? $summary['doc']['title'] : 'Podsumowanie warsztatu – ' . $project['name']);
+		$screen = '@media screen{body{background:#2b2b33;padding:72px 0 32px}.bs-a4{margin:0 auto 24px;box-shadow:0 8px 32px rgba(0,0,0,.35)}'
+			. '.bs-print-bar{position:fixed;inset:0 0 auto;z-index:10;display:flex;gap:16px;align-items:center;justify-content:center;padding:12px;background:#15151b;color:#e8e8ee;font:14px/1.4 system-ui,sans-serif}'
+			. '.bs-print-bar button{padding:8px 16px;border:0;border-radius:8px;background:#7c5cff;color:#fff;font:inherit;font-weight:600;cursor:pointer}}'
+			. '@media print{.bs-print-bar{display:none}}';
+
+		return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>' . $title . '</title><style>' . ExportHtml::fontFaces()
+			. '@page{size:A4;margin:0}html,body{margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' . self::css() . $screen . '</style></head><body>'
+			. '<div class="bs-print-bar"><span>W oknie drukowania wybierz „Zapisz jako PDF”, marginesy: brak.</span><button type="button" onclick="window.print()">Zapisz PDF</button></div>'
+			. self::sheets($summary, (string) $project['name'], $img)
+			. '<script>addEventListener("load",function(){document.fonts.ready.then(function(){setTimeout(function(){window.print()},200)})})</script></body></html>';
 	}
 
 	public static function css(): string

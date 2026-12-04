@@ -7,7 +7,6 @@
   $nonce = wp_create_nonce($nonceAction);
   $doc = $summary['doc'];
   $aiReady = in_array($ai['state'], ['live', 'fixture'], true);
-  $pdfError = isset($_GET['pdf_blad']) ? sanitize_text_field(wp_unslash($_GET['pdf_blad'])) : null;
 @endphp
 
 @section('content')
@@ -96,12 +95,8 @@
       <section id="strony" aria-labelledby="pages-heading" class="min-w-0">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="pages-heading" class="text-lg font-semibold">3. Strony A4 <span class="text-sm font-normal text-bs-muted">{{ count($doc['pages']) }}</span></h2>
-          <x-bstorm.button :href="$pdfUrl"><x-bstorm.icon name="download" />Pobierz PDF dla klienta</x-bstorm.button>
+          <x-bstorm.button :href="$pdfUrl" target="_blank" rel="noopener"><x-bstorm.icon name="download" />Zapisz PDF dla klienta</x-bstorm.button>
         </div>
-
-        @if ($pdfError)
-          <x-bstorm.state type="error" title="PDF nie powstał" class="mb-4">{{ $pdfError }}</x-bstorm.state>
-        @endif
 
         <style>{!! $css !!}</style>
 

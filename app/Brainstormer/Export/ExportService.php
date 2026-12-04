@@ -299,13 +299,7 @@ class ExportService
 			return;
 		}
 
-		$items = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
-
-		foreach ($items as $item) {
-			$item->isDir() && ! $item->isLink() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
-		}
-
-		@rmdir($dir);
+		Renderer::removeTree($dir);
 	}
 
 	public static function update(int $id, array $changes): void

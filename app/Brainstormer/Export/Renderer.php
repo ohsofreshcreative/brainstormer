@@ -79,6 +79,12 @@ class Renderer
 				// Renderer padł, zanim zapisał wynik — do logu idzie tylko ogon stderr (komunikat Node/Chrome, bez treści dokumentu).
 				if (! is_file($dir . '/result.json')) {
 					error_log(sprintf('[bstorm renderer] exit %d, brak result.json: %s', $state['exitcode'], trim(substr((string) @file_get_contents($dir . '/stderr.log'), -600))));
+				} else {
+					$result = json_decode((string) file_get_contents($dir . '/result.json'), true) ?: [];
+
+					if (($result['status'] ?? '') === 'error') {
+						error_log('[bstorm renderer] error: ' . ($result['error'] ?? '?'));
+					}
 				}
 
 				return 'done';

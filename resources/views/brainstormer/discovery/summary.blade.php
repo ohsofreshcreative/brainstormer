@@ -50,10 +50,11 @@
     @if ($doc)
       {{-- Tło --}}
       <section aria-labelledby="bg-heading" class="bs-glass min-w-0 rounded-bs-card p-5">
-        <h2 id="bg-heading" class="mb-3 text-lg font-semibold">2. Tło stron</h2>
+        <h2 id="bg-heading" class="mb-1 text-lg font-semibold">2. Tło i kolory</h2>
+        <p class="mb-4 text-sm text-bs-muted">Domyślne tła i kolory ustawia administrator w <a href="{{ \App\Brainstormer\Support\Config::url('ustawienia') }}#podsumowania" class="text-bs-link hover:underline">Ustawieniach</a>. Tutaj możesz je zmienić tylko dla tego projektu.</p>
         @if ($canEdit)
           <div class="grid gap-6 md:grid-cols-2">
-            @foreach (['cover' => 'Tło pierwszej strony (okładka)', 'background' => 'Tło pozostałych stron'] as $slot => $label)
+            @foreach (['cover' => 'Tło okładki', 'background' => 'Tło stron z treścią'] as $slot => $label)
               <div class="flex flex-col gap-3">
                 <form method="post" class="flex flex-col gap-2">
                   <input type="hidden" name="_bstorm_nonce" value="{{ $nonce }}">
@@ -69,22 +70,20 @@
                   <label for="bg-{{ $slot }}" class="font-medium">{{ $label }}</label>
                   <div class="flex flex-wrap gap-2">
                     <select id="bg-{{ $slot }}" name="{{ $slot }}" class="min-h-11 min-w-0 flex-1 rounded-lg border border-bs-border-strong bg-bs-surface px-3">
-                      <option value="">{{ $slot === 'cover' ? 'Jak pozostałe strony' : 'Bez tła (białe)' }}</option>
+                      <option value="">Domyślne z Ustawień</option>
                       @foreach ($backgrounds as $bg)
                         <option value="{{ $bg['uuid'] }}" @selected($summary[$slot] === $bg['uuid'])>{{ $bg['label'] ?: 'Obraz' }} · {{ $bg['width'] }}×{{ $bg['height'] }}</option>
                       @endforeach
                     </select>
                     <x-bstorm.button type="submit" variant="secondary">Ustaw</x-bstorm.button>
                   </div>
-                  @php($colors = \App\Brainstormer\Discovery\SummaryService::colors($summary, $slot))
+                  @php($look = \App\Brainstormer\Discovery\SummaryService::look($summary, $slot))
                   <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                    <label class="flex min-h-11 items-center gap-2"><input type="color" name="colors[{{ $slot }}][text]" value="{{ $colors['text'] ?: '#1b1f24' }}" class="h-9 w-12 cursor-pointer rounded border border-bs-border-strong bg-transparent"> Kolor tekstu</label>
-                    <label class="flex min-h-11 items-center gap-2"><input type="color" name="colors[{{ $slot }}][heading]" value="{{ $colors['heading'] ?: ($colors['text'] ?: '#1b1f24') }}" class="h-9 w-12 cursor-pointer rounded border border-bs-border-strong bg-transparent"> Kolor nagłówków</label>
-                    <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="colors[{{ $slot }}][heading_same]" value="1" class="size-5" @checked($colors['heading'] === '')> Nagłówki jak tekst</label>
+                    <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="colors[{{ $slot }}][custom]" value="1" class="size-5" @checked(($summary['colors'][$slot]['text'] ?? '') !== '' || ($summary['colors'][$slot]['heading'] ?? '') !== '')> Własne kolory</label>
+                    <label class="flex min-h-11 items-center gap-2"><input type="color" name="colors[{{ $slot }}][text]" value="{{ $look['colors']['text'] ?: '#1b1f24' }}" class="h-9 w-12 cursor-pointer rounded border border-bs-border-strong bg-transparent"> Tekst</label>
+                    <label class="flex min-h-11 items-center gap-2"><input type="color" name="colors[{{ $slot }}][heading]" value="{{ $look['colors']['heading'] ?: ($look['colors']['text'] ?: '#1b1f24') }}" class="h-9 w-12 cursor-pointer rounded border border-bs-border-strong bg-transparent"> {{ $slot === 'cover' ? 'Tytuł i akcenty' : 'Nagłówki i punktory' }}</label>
                   </div>
-                  @if ($slot === 'cover')
-                    <p class="text-xs text-bs-muted">Gdy okładka nie ma własnego tła, używa tła i kolorów pozostałych stron.</p>
-                  @endif
+                  <p class="text-xs text-bs-muted">Bez zaznaczenia „Własne kolory” obowiązują kolory domyślne.@if ($slot === 'cover') Okładka bez żadnego tła wygląda jak strony z treścią.@endif</p>
                 </form>
                 <form method="post" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="_bstorm_nonce" value="{{ $nonce }}">
@@ -113,12 +112,26 @@
           <input type="hidden" name="_bstorm_nonce" value="{{ $nonce }}">
           <input type="hidden" name="do" value="save">
 
-          @if ($canEdit)
-            <div class="bs-glass grid gap-3 rounded-bs-card p-5 md:grid-cols-2">
-              <x-bstorm.field id="sum-title" name="title" label="Tytuł dokumentu" maxlength="120" :value="$doc['title']" />
-              <x-bstorm.field id="sum-sub" name="subtitle" label="Podtytuł" maxlength="200" :value="$doc['subtitle']" />
+          <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
+            @if ($canEdit)
+              <fieldset class="bs-glass flex min-w-0 flex-col gap-3 rounded-bs-card p-5">
+                <legend class="sr-only">Okładka</legend>
+                <h3 class="font-semibold">Okładka</h3>
+                <x-bstorm.field id="sum-title" name="title" label="Tytuł dokumentu" maxlength="120" :value="$doc['title']" />
+                <x-bstorm.field id="sum-sub" name="subtitle" label="Podtytuł" maxlength="200" :value="$doc['subtitle']" />
+                <div class="grid gap-3 md:grid-cols-2">
+                  <x-bstorm.field id="sum-client" name="client" label="Dla (klient)" maxlength="120" :value="$doc['client'] ?? ''" :hint="'Puste = nazwa projektu (' . $project['name'] . ').'" />
+                  <x-bstorm.field id="sum-date" name="date" label="Data" type="date" :value="$doc['date'] ?? ''" hint="Puste = dzisiejsza data." />
+                </div>
+              </fieldset>
+            @endif
+
+            <div class="overflow-hidden rounded-bs-control shadow-lg" style="width: calc(210mm * .5); height: calc(297mm * .5)" aria-label="Podgląd okładki">
+              <div style="transform: scale(.5); transform-origin: 0 0">
+                {!! \App\Brainstormer\Discovery\SummaryService::sheets($summary, $project['name'], $assetUrl, -1) !!}
+              </div>
             </div>
-          @endif
+          </div>
 
           @foreach ($doc['pages'] as $p => $page)
             <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">

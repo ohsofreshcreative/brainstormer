@@ -51,15 +51,23 @@ final class SummaryService
 			return; // zlecono nowsze generowanie — starszy wynik nie nadpisuje
 		}
 
-		self::put((int) $run['project_id'], (int) $run['created_by'], ['doc' => self::normalize($payload)]);
+		// Dane okładki (klient, data) wpisuje zespół — nowy wynik AI ich nie kasuje.
+		$doc = self::normalize($payload);
+		$doc['client'] = $current['doc']['client'] ?? '';
+		$doc['date'] = $current['doc']['date'] ?? '';
+		self::put((int) $run['project_id'], (int) $run['created_by'], ['doc' => $doc]);
 	}
 
 	public static function save(int $userId, array $project, array $in): void
 	{
 		self::authorize($userId, $project);
+		$current = self::get((int) $project['id']);
 		$doc = self::normalize([
 			'title' => (string) ($in['title'] ?? ''),
 			'subtitle' => (string) ($in['subtitle'] ?? ''),
+			// Formularze teł nie wysyłają pól okładki — zostają dotychczasowe.
+			'client' => (string) ($in['client'] ?? ($current['doc']['client'] ?? '')),
+			'date' => (string) ($in['date'] ?? ($current['doc']['date'] ?? '')),
 			'pages' => is_array($in['pages'] ?? null) ? array_values($in['pages']) : [],
 		], true);
 
@@ -77,19 +85,17 @@ final class SummaryService
 			}
 		}
 
-		// Kolory czcionek osobno dla okładki i pozostałych stron (np. jasny tekst na ciemnym tle).
+		// Kolory czcionek osobno dla okładki i stron z treścią; bez „własnych kolorów” obowiązują domyślne z Ustawień.
 		if (is_array($in['colors'] ?? null)) {
-			$colors = self::get((int) $project['id'])['colors'];
+			$colors = $current['colors'];
 
-			foreach (['cover', 'background'] as $slot) {
-				foreach (['text', 'heading'] as $part) {
-					if (isset($in['colors'][$slot][$part])) {
-						$colors[$slot][$part] = sanitize_hex_color((string) $in['colors'][$slot][$part]) ?: '';
-					}
+			foreach (array_keys(SummaryDefaults::SLOTS) as $slot) {
+				if (! isset($in['colors'][$slot])) {
+					continue;
 				}
 
-				if (! empty($in['colors'][$slot]['heading_same'])) {
-					$colors[$slot]['heading'] = '';
+				foreach (['text', 'heading'] as $part) {
+					$colors[$slot][$part] = empty($in['colors'][$slot]['custom']) ? '' : (sanitize_hex_color((string) ($in['colors'][$slot][$part] ?? '')) ?: '');
 				}
 			}
 
@@ -112,36 +118,45 @@ final class SummaryService
 		self::put((int) $project['id'], $userId, [$slot === 'cover' ? 'cover' : 'background' => $asset['uuid']]);
 	}
 
-	/** HTML stron A4 (podgląd i PDF). $img: uuid → URL (podgląd) albo data: URI (PDF). */
-	public static function sheets(array $summary, string $projectName, callable $img, ?int $only = null): string
+	/**
+	 * HTML stron A4: okładka + strony z treścią. $only: null = całość, -1 = sama okładka, n = strona n (podgląd).
+	 * $img: uuid zasobu projektu → URL (podgląd) albo data: URI (PDF); $inline dotyczy teł domyślnych z Ustawień.
+	 */
+	public static function sheets(array $summary, string $projectName, callable $img, ?int $only = null, bool $inline = false): string
 	{
 		$doc = $summary['doc'];
 		$e = fn ($s) => esc_html((string) $s);
-		$style = function (string $uuid, string $slot) use ($img, $summary) {
-			$css = $uuid !== '' ? "background-image:url('" . $img($uuid) . "');" : '';
+		$style = function (string $slot) use ($summary, $img, $inline) {
+			$look = self::look($summary, $slot);
+			$url = match ($look['image'][0] ?? null) {
+				'asset' => $img($look['image'][1]),
+				'media' => SummaryDefaults::image($look['image'][1], $inline),
+				default => '',
+			};
+			$css = $url !== '' ? "background-image:url('" . $url . "');" : '';
 
-			foreach (self::colors($summary, $slot) as $part => $hex) {
+			foreach ($look['colors'] as $part => $hex) {
 				$css .= $hex !== '' ? '--bs-a4-' . $part . ':' . $hex . ';' : '';
 			}
 
 			return $css !== '' ? ' style="' . esc_attr($css) . '"' : '';
 		};
-		$cover = $summary['cover'] !== '' ? $summary['cover'] : $summary['background'];
-		// Okładka bez własnego tła wygląda jak pozostałe strony — także kolorami czcionek.
-		$coverSlot = $summary['cover'] !== '' ? 'cover' : 'background';
 		$out = '';
+
+		if ($only === null || $only === -1) {
+			$date = ($doc['date'] ?? '') !== '' ? $doc['date'] : current_time('Y-m-d');
+			$out .= '<section class="bs-slide bs-a4 bs-a4-cover"' . $style('cover') . ' data-slide="cover"><div class="bs-slide-body bs-a4-body">'
+				. '<h1>' . $e($doc['title']) . '</h1>' . ($doc['subtitle'] !== '' ? '<p class="bs-a4-sub">' . $e($doc['subtitle']) . '</p>' : '')
+				. '</div><dl class="bs-a4-meta"><div><dt>Dla</dt><dd>' . $e(($doc['client'] ?? '') !== '' ? $doc['client'] : $projectName) . '</dd></div>'
+				. '<div><dt>Data</dt><dd>' . $e(date_i18n('j F Y', strtotime($date))) . '</dd></div></dl></section>';
+		}
 
 		foreach ($doc['pages'] as $i => $page) {
 			if ($only !== null && $only !== $i) {
 				continue;
 			}
 
-			$out .= '<section class="bs-slide bs-a4' . ($i === 0 ? ' bs-a4-first' : '') . '"' . ($i === 0 ? $style($cover, $coverSlot) : $style($summary['background'], 'background')) . ' data-slide="' . ($i + 1) . '"><div class="bs-slide-body bs-a4-body">';
-
-			if ($i === 0) {
-				$out .= '<header class="bs-a4-head"><p class="bs-a4-kicker">' . $e($projectName) . '</p><h1>' . $e($doc['title']) . '</h1>'
-					. ($doc['subtitle'] !== '' ? '<p class="bs-a4-sub">' . $e($doc['subtitle']) . '</p>' : '') . '</header>';
-			}
+			$out .= '<section class="bs-slide bs-a4"' . $style('background') . ' data-slide="' . ($i + 1) . '"><div class="bs-slide-body bs-a4-body">';
 
 			foreach ($page['sections'] as $section) {
 				$out .= '<div class="bs-a4-section">' . ($section['heading'] !== '' ? '<h2>' . $e($section['heading']) . '</h2>' : '') . self::body($section['body']) . '</div>';
@@ -153,12 +168,30 @@ final class SummaryService
 		return $out;
 	}
 
-	/** @return array{text: string, heading: string} kolory HEX ('' = domyślny z arkusza A4) */
-	public static function colors(array $summary, string $slot): array
+	/**
+	 * Tło i kolory strony: ustawienia projektu → domyślne z Ustawień. Okładka bez żadnego tła wygląda jak strony z treścią.
+	 * @return array{image: array{0: string, 1: string|int}|null, colors: array{text: string, heading: string}}
+	 */
+	public static function look(array $summary, string $slot): array
 	{
-		$colors = (array) ($summary['colors'][$slot] ?? []);
+		$defaults = SummaryDefaults::get();
+		$image = match (true) {
+			($summary[$slot] ?? '') !== '' => ['asset', $summary[$slot]],
+			(int) $defaults[$slot] > 0 => ['media', (int) $defaults[$slot]],
+			default => null,
+		};
 
-		return ['text' => (string) ($colors['text'] ?? ''), 'heading' => (string) ($colors['heading'] ?? '')];
+		if ($image === null && $slot === 'cover') {
+			return self::look($summary, 'background');
+		}
+
+		$colors = [];
+
+		foreach (['text', 'heading'] as $part) {
+			$colors[$part] = (string) (($summary['colors'][$slot][$part] ?? '') ?: ($defaults['colors'][$slot][$part] ?? ''));
+		}
+
+		return ['image' => $image, 'colors' => $colors];
 	}
 
 	/**
@@ -184,7 +217,7 @@ final class SummaryService
 		return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>' . $title . '</title><style>' . ExportHtml::fontFaces()
 			. '@page{size:A4;margin:0}html,body{margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' . self::css() . $screen . '</style></head><body>'
 			. ($print ? '<div class="bs-print-bar"><span>W oknie drukowania wybierz „Zapisz jako PDF”, marginesy: brak.</span><button type="button" onclick="window.print()">Zapisz PDF</button></div>' : '')
-			. self::sheets($summary, (string) $project['name'], $img)
+			. self::sheets($summary, (string) $project['name'], $img, null, true)
 			. ($print ? '<script>addEventListener("load",function(){document.fonts.ready.then(function(){setTimeout(function(){window.print()},200)})})</script>' : '')
 			. '</body></html>';
 	}
@@ -238,7 +271,15 @@ final class SummaryService
 			}
 		}
 
-		return ['title' => $t($raw['title'] ?? '', 120) ?: 'Podsumowanie warsztatu Discovery', 'subtitle' => $t($raw['subtitle'] ?? '', 200), 'pages' => $pages];
+		$date = (string) ($raw['date'] ?? '');
+
+		return [
+			'title' => $t($raw['title'] ?? '', 120) ?: 'Podsumowanie warsztatu Discovery',
+			'subtitle' => $t($raw['subtitle'] ?? '', 200),
+			'client' => $t($raw['client'] ?? '', 120),
+			'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? $date : '',
+			'pages' => $pages,
+		];
 	}
 
 	private static function cleanNotes(string $notes): string

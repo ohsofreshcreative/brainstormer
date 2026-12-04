@@ -6,6 +6,7 @@ use App\Brainstormer\Ai\AiConfig;
 use App\Brainstormer\Ai\AiSettings;
 use App\Brainstormer\Ai\ContractCheck;
 use App\Brainstormer\Auth\Roles;
+use App\Brainstormer\Discovery\SummaryDefaults;
 use App\Brainstormer\Export\ExportHtml;
 use App\Brainstormer\Export\Renderer;
 use App\Brainstormer\Settings\UiPreferences;
@@ -21,7 +22,7 @@ class SettingsController
 {
 	private const NONCE = 'bstorm_settings';
 
-	private const MESSAGES = ['wyglad-zapisany' => 'Zapisano wygląd aplikacji.', 'ai-zapisane' => 'Zapisano ustawienia AI.'];
+	private const MESSAGES = ['wyglad-zapisany' => 'Zapisano wygląd aplikacji.', 'ai-zapisane' => 'Zapisano ustawienia AI.', 'podsumowania-zapisane' => 'Zapisano domyślny wygląd podsumowań.'];
 
 	public static function handle(string $route): never
 	{
@@ -42,6 +43,7 @@ class SettingsController
 		$error = null;
 		$aiErrors = [];
 		$aiOld = null;
+		$summaryError = null;
 		$status = 200;
 
 		if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -85,6 +87,18 @@ class SettingsController
 					$aiErrors = [$e->field ?? 'form' => $e->getMessage()];
 					$status = 422;
 				}
+			} elseif ($do === 'summary_defaults') {
+				if (! $isAdmin) {
+					Router::render('brainstormer.message', ['title' => 'Brak uprawnień', 'message' => 'Domyślny wygląd podsumowań może zmienić tylko administrator aplikacji.'], 403);
+				}
+
+				try {
+					SummaryDefaults::save(wp_unslash($_POST), $_FILES['bg'] ?? []);
+					Router::redirect(add_query_arg('komunikat', 'podsumowania-zapisane', Config::url('ustawienia')) . '#podsumowania', 303);
+				} catch (ValidationException $e) {
+					$summaryError = $e->getMessage();
+					$status = $e->status;
+				}
 			} elseif ($do === 'ai_test') {
 				if (! $isAdmin) {
 					Router::render('brainstormer.message', ['title' => 'Brak uprawnień', 'message' => 'Test połączenia AI może uruchomić tylko administrator aplikacji.'], 403);
@@ -124,6 +138,8 @@ class SettingsController
 			'aiProviders' => AiSettings::PROVIDERS,
 			'aiErrors' => $aiErrors,
 			'renderer' => $renderer,
+			'summaryDefaults' => $isAdmin ? SummaryDefaults::get() : null,
+			'summaryError' => $summaryError,
 			'nonce' => wp_create_nonce(self::NONCE),
 			'flash' => self::MESSAGES[$key] ?? null,
 			'formError' => $error,

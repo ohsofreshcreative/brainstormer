@@ -219,6 +219,43 @@
         @endif
       </x-bstorm.card>
 
+      @if ($summaryDefaults)
+        <x-bstorm.card title="Podsumowania warsztatu" id="podsumowania">
+          <p class="mb-4 text-sm text-bs-muted">Domyślne tła i kolory dla PDF z podsumowaniem warsztatu we wszystkich projektach. Projekt może je zmienić u siebie.</p>
+          @if ($summaryError)
+            <x-bstorm.state type="error" :title="$summaryError" class="mb-4" live />
+          @endif
+          <form method="post" enctype="multipart/form-data" class="flex flex-col gap-5">
+            <input type="hidden" name="_bstorm_nonce" value="{{ $nonce }}">
+            <input type="hidden" name="do" value="summary_defaults">
+            <div class="grid gap-6 md:grid-cols-2">
+              @foreach (\App\Brainstormer\Discovery\SummaryDefaults::SLOTS as $slot => $label)
+                @php($url = \App\Brainstormer\Discovery\SummaryDefaults::image((int) $summaryDefaults[$slot], false))
+                <fieldset class="flex min-w-0 flex-col gap-3">
+                  <legend class="mb-2 font-semibold">{{ $label }}</legend>
+                  <div class="flex items-start gap-4">
+                    <div class="flex h-28 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-bs-border bg-white bg-cover bg-center text-xs text-bs-muted" @if ($url) style="background-image: url('{{ $url }}')" @endif>@unless ($url) brak @endunless</div>
+                    <div class="flex min-w-0 flex-col gap-2">
+                      <label for="bg-{{ $slot }}" class="text-sm font-medium">{{ $url ? 'Zmień tło' : 'Wgraj tło' }}</label>
+                      <input id="bg-{{ $slot }}" type="file" name="bg[{{ $slot }}]" accept=".png,.jpg,.jpeg,.webp" class="min-w-0 text-sm">
+                      <p class="text-xs text-bs-muted">PNG/JPEG/WebP, pionowy A4 (2480×3508 px).</p>
+                      @if ($url)
+                        <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="remove[{{ $slot }}]" value="1" class="size-5"> Usuń tło</label>
+                      @endif
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    <label class="flex min-h-11 items-center gap-2"><input type="color" name="colors[{{ $slot }}][text]" value="{{ ($summaryDefaults['colors'][$slot]['text'] ?? '') ?: '#1b1f24' }}" class="h-9 w-12 cursor-pointer rounded border border-bs-border-strong bg-transparent"> Tekst</label>
+                    <label class="flex min-h-11 items-center gap-2"><input type="color" name="colors[{{ $slot }}][heading]" value="{{ ($summaryDefaults['colors'][$slot]['heading'] ?? '') ?: (($summaryDefaults['colors'][$slot]['text'] ?? '') ?: '#1b1f24') }}" class="h-9 w-12 cursor-pointer rounded border border-bs-border-strong bg-transparent"> {{ $slot === 'cover' ? 'Tytuł i akcenty' : 'Nagłówki i punktory' }}</label>
+                  </div>
+                </fieldset>
+              @endforeach
+            </div>
+            <div><x-bstorm.button type="submit">Zapisz domyślny wygląd</x-bstorm.button></div>
+          </form>
+        </x-bstorm.card>
+      @endif
+
       @if ($isAdmin && $renderer)
         <x-bstorm.card title="Eksport PDF">
           <div class="flex flex-wrap items-center gap-3">

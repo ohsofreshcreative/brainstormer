@@ -256,6 +256,27 @@
         </x-bstorm.card>
       @endif
 
+      @if ($summaryPrompt)
+        <x-bstorm.card title="Wytyczne AI do podsumowań warsztatu" id="wytyczne-ai">
+          <p class="mb-4 text-sm text-bs-muted">Bazowe zasady są stałe. Twoje wytyczne AI dostaje na końcu instrukcji przy każdym generowaniu podsumowania, np. „pisz krócej”, „zwracaj się per Państwo”, „zawsze dodaj sekcję o budżecie”.</p>
+          <form method="post" class="flex flex-col gap-3">
+            <input type="hidden" name="_bstorm_nonce" value="{{ $nonce }}">
+            <input type="hidden" name="do" value="summary_prompt">
+            <x-bstorm.field id="prompt-extra" name="prompt_extra" label="Dodatkowe wytyczne" type="textarea" rows="6" :maxlength="\App\Brainstormer\Ai\Prompts::EXTRA_MAX"
+              hint="Pisz zwykłym językiem, każda wytyczna w osobnej linii.">{{ $summaryPrompt['extra'] }}</x-bstorm.field>
+            <div><x-bstorm.button type="submit">Zapisz wytyczne</x-bstorm.button></div>
+          </form>
+          <details class="mt-5 border-t border-bs-border pt-4">
+            <summary class="cursor-pointer font-medium text-bs-link">Podgląd całej instrukcji dla AI</summary>
+            <p class="mt-3 text-sm text-bs-muted">Dokładnie to dostaje model (oprócz notatek, briefu i schematu odpowiedzi). Wersja {{ $summaryPrompt['version'] }}.</p>
+            <h3 class="mt-4 mb-1 text-sm font-semibold">Zasady ogólne (wszystkie generatory)</h3>
+            <pre class="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-bs-border bg-bs-workspace p-3 text-sm">{{ $summaryPrompt['system'] }}</pre>
+            <h3 class="mt-4 mb-1 text-sm font-semibold">Zadanie: podsumowanie warsztatu</h3>
+            <pre class="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-bs-border bg-bs-workspace p-3 text-sm">{{ $summaryPrompt['task'] }}</pre>
+          </details>
+        </x-bstorm.card>
+      @endif
+
       @if ($isAdmin && $renderer)
         <x-bstorm.card title="Eksport PDF">
           <div class="flex flex-wrap items-center gap-3">

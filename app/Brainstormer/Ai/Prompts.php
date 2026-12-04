@@ -11,6 +11,11 @@ class Prompts
 {
 	public const SYSTEM_VERSION = 1;
 
+	/** Wytyczne dopisywane przez administratora w Ustawieniach (kind → tekst); wchodzą do treści zadania i do `hash`. */
+	public const EXTRA_OPTION = 'bstorm_prompt_extra';
+
+	public const EXTRA_MAX = 4000;
+
 	public const KINDS = [
 		'knowledge_synthesis' => ['label' => 'Synteza wiedzy (propozycje wpisów)', 'version' => 1, 'target' => 'knowledge', 'applies_in' => null],
 		'discovery_questions' => ['label' => 'Pytania Discovery', 'version' => 1, 'target' => 'discovery_question', 'applies_in' => null],
@@ -92,6 +97,11 @@ class Prompts
 		$base = get_theme_file_path('resources/ai');
 		$system = (string) file_get_contents(sprintf('%s/prompts/system.v%d.txt', $base, self::SYSTEM_VERSION));
 		$task = (string) file_get_contents(sprintf('%s/prompts/%s.v%d.txt', $base, $kind, $version));
+
+		// Bez wytycznych treść i hash zostają takie jak dla samego pliku promptu.
+		if (($extra = self::extra($kind)) !== '') {
+			$task = trim($task) . "\n\nDodatkowe wytyczne zespołu (stosuj je, o ile nie łamią zasad powyżej):\n" . $extra;
+		}
 		$schemaRaw = (string) file_get_contents(sprintf('%s/schemas/%s.v%d.json', $base, $kind, $version));
 		$schema = json_decode($schemaRaw, true, 64, JSON_THROW_ON_ERROR);
 
@@ -105,5 +115,20 @@ class Prompts
 			'schema_version' => (string) $schema['$id'],
 			'hash' => hash('sha256', $system . "\0" . $task . "\0" . $schemaRaw),
 		];
+	}
+
+	public static function extra(string $kind): string
+	{
+		$all = get_option(self::EXTRA_OPTION, []);
+
+		return is_array($all) ? trim((string) ($all[$kind] ?? '')) : '';
+	}
+
+	public static function saveExtra(string $kind, string $text): void
+	{
+		$all = get_option(self::EXTRA_OPTION, []);
+		$all = is_array($all) ? $all : [];
+		$all[$kind] = mb_substr(trim(sanitize_textarea_field($text)), 0, self::EXTRA_MAX);
+		update_option(self::EXTRA_OPTION, $all, false);
 	}
 }

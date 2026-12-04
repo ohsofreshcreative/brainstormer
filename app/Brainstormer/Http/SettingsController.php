@@ -5,6 +5,7 @@ namespace App\Brainstormer\Http;
 use App\Brainstormer\Ai\AiConfig;
 use App\Brainstormer\Ai\AiSettings;
 use App\Brainstormer\Ai\ContractCheck;
+use App\Brainstormer\Ai\Prompts;
 use App\Brainstormer\Auth\Roles;
 use App\Brainstormer\Discovery\SummaryDefaults;
 use App\Brainstormer\Export\ExportHtml;
@@ -22,7 +23,7 @@ class SettingsController
 {
 	private const NONCE = 'bstorm_settings';
 
-	private const MESSAGES = ['wyglad-zapisany' => 'Zapisano wygląd aplikacji.', 'ai-zapisane' => 'Zapisano ustawienia AI.', 'podsumowania-zapisane' => 'Zapisano domyślny wygląd podsumowań.'];
+	private const MESSAGES = ['wyglad-zapisany' => 'Zapisano wygląd aplikacji.', 'ai-zapisane' => 'Zapisano ustawienia AI.', 'podsumowania-zapisane' => 'Zapisano domyślny wygląd podsumowań.', 'wytyczne-zapisane' => 'Zapisano wytyczne AI do podsumowań.'];
 
 	public static function handle(string $route): never
 	{
@@ -99,6 +100,14 @@ class SettingsController
 					$summaryError = $e->getMessage();
 					$status = $e->status;
 				}
+			} elseif ($do === 'summary_prompt') {
+				if (! $isAdmin) {
+					Router::render('brainstormer.message', ['title' => 'Brak uprawnień', 'message' => 'Wytyczne AI może zmienić tylko administrator aplikacji.'], 403);
+				}
+
+				Prompts::saveExtra('discovery_summary', (string) wp_unslash($_POST['prompt_extra'] ?? ''));
+				Activity::log($userId, 'ai.prompt_extra', 'settings', 'discovery_summary', null, []);
+				Router::redirect(add_query_arg('komunikat', 'wytyczne-zapisane', Config::url('ustawienia')) . '#wytyczne-ai', 303);
 			} elseif ($do === 'ai_test') {
 				if (! $isAdmin) {
 					Router::render('brainstormer.message', ['title' => 'Brak uprawnień', 'message' => 'Test połączenia AI może uruchomić tylko administrator aplikacji.'], 403);
@@ -140,6 +149,7 @@ class SettingsController
 			'renderer' => $renderer,
 			'summaryDefaults' => $isAdmin ? SummaryDefaults::get() : null,
 			'summaryError' => $summaryError,
+			'summaryPrompt' => $isAdmin ? Prompts::get('discovery_summary') + ['extra' => Prompts::extra('discovery_summary')] : null,
 			'nonce' => wp_create_nonce(self::NONCE),
 			'flash' => self::MESSAGES[$key] ?? null,
 			'formError' => $error,

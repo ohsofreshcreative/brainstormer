@@ -101,9 +101,28 @@ class Renderer
 	private static function kill($process, int $pid): void
 	{
 		// Node uruchamia Chromium jako proces potomny — zabijamy całe drzewo procesu renderera.
-		@exec('/usr/bin/pkill -9 -P ' . (int) $pid . ' 2>/dev/null');
+		// Na hostingu współdzielonym exec() bywa wyłączone — wtedy zostaje samo proc_terminate.
+		if (function_exists('exec')) {
+			@exec('/usr/bin/pkill -9 -P ' . (int) $pid . ' 2>/dev/null');
+		}
+
 		proc_terminate($process, 9);
 		proc_close($process);
+	}
+
+	public static function removeTree(string $path): void
+	{
+		if (! is_dir($path)) {
+			return;
+		}
+
+		$items = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+
+		foreach ($items as $item) {
+			$item->isDir() && ! $item->isLink() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
+		}
+
+		@rmdir($path);
 	}
 
 	private static function setting(string $name): ?string

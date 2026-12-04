@@ -173,9 +173,7 @@ final class SummaryController
 			@unlink($dir . '/' . $f);
 		}
 
-		if (is_dir($dir . '/tmp')) {
-			exec('/bin/rm -rf ' . escapeshellarg($dir . '/tmp'));
-		}
+		Renderer::removeTree($dir . '/tmp');
 
 		@rmdir($dir);
 	}

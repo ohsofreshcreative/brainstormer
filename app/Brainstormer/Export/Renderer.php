@@ -58,7 +58,9 @@ class Renderer
 		$tmp = $dir . '/tmp';
 		@mkdir($tmp, 0700);
 		$env = ['PATH' => '/usr/bin:/bin', 'HOME' => $tmp, 'TMPDIR' => $tmp, 'NODE_OPTIONS' => '', 'PLAYWRIGHT_SKIP_BROWSER_GC' => '1'];
-		$process = proc_open([$renderer['node'], '--max-old-space-size=256', $renderer['script'], $dir], [0 => ['pipe', 'r'], 1 => ['file', $dir . '/stdout.log', 'w'], 2 => ['file', $dir . '/stderr.log', 'w']], $pipes, get_theme_file_path('resources/pdf'), $env);
+		// --disable-wasm-trap-handler: bez tego V8 rezerwuje ~10 GB pamięci wirtualnej na WebAssembly (undici/fetch),
+		// czego hosting współdzielony z limitem RLIMIT_AS nie pozwala — Node pada z „Cannot allocate Wasm memory”.
+		$process = proc_open([$renderer['node'], '--max-old-space-size=256', '--disable-wasm-trap-handler', $renderer['script'], $dir], [0 => ['pipe', 'r'], 1 => ['file', $dir . '/stdout.log', 'w'], 2 => ['file', $dir . '/stderr.log', 'w']], $pipes, get_theme_file_path('resources/pdf'), $env);
 
 		if (! is_resource($process)) {
 			return 'crashed';

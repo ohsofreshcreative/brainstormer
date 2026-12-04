@@ -7,7 +7,7 @@
   padding: 22mm 20mm 18mm;
   overflow: hidden;
   background: #fff center / cover no-repeat;
-  color: #1b1f24;
+  color: var(--bs-a4-text, #1b1f24);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 10.5pt;
   line-height: 1.5;
@@ -18,6 +18,7 @@
 .bs-a4-body { height: calc(297mm - 40mm - 8mm); overflow: hidden; }
 .bs-a4-head { margin-bottom: 10mm; }
 .bs-a4-kicker { margin: 0 0 3mm; font-size: 9pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.bs-a4 h1, .bs-a4 h2 { color: var(--bs-a4-heading, inherit); }
 .bs-a4 h1 { margin: 0; font-size: 26pt; line-height: 1.15; font-weight: 700; }
 .bs-a4-sub { margin: 3mm 0 0; font-size: 12pt; opacity: .8; }
 .bs-a4-section { margin-bottom: 7mm; }

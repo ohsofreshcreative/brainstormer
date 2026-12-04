@@ -34,7 +34,9 @@
     "alpinejs": "^3.14.9",
     "baguettebox.js": "^1.13.0",
     "gsap": "^3.13.0",
+    "html2canvas": "^1.4.1",
     "jquery": "^3.7.1",
+    "jspdf": "^3",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "swiper": "^11.2.6"

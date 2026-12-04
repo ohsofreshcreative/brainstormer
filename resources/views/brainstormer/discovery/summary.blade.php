@@ -76,6 +76,15 @@
                     </select>
                     <x-bstorm.button type="submit" variant="secondary">Ustaw</x-bstorm.button>
                   </div>
+                  @php($colors = \App\Brainstormer\Discovery\SummaryService::colors($summary, $slot))
+                  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    <label class="flex min-h-11 items-center gap-2"><input type="color" name="colors[{{ $slot }}][text]" value="{{ $colors['text'] ?: '#1b1f24' }}" class="h-9 w-12 cursor-pointer rounded border border-bs-border-strong bg-transparent"> Kolor tekstu</label>
+                    <label class="flex min-h-11 items-center gap-2"><input type="color" name="colors[{{ $slot }}][heading]" value="{{ $colors['heading'] ?: ($colors['text'] ?: '#1b1f24') }}" class="h-9 w-12 cursor-pointer rounded border border-bs-border-strong bg-transparent"> Kolor nagłówków</label>
+                    <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="colors[{{ $slot }}][heading_same]" value="1" class="size-5" @checked($colors['heading'] === '')> Nagłówki jak tekst</label>
+                  </div>
+                  @if ($slot === 'cover')
+                    <p class="text-xs text-bs-muted">Gdy okładka nie ma własnego tła, używa tła i kolorów pozostałych stron.</p>
+                  @endif
                 </form>
                 <form method="post" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="_bstorm_nonce" value="{{ $nonce }}">
@@ -95,7 +104,7 @@
       <section id="strony" aria-labelledby="pages-heading" class="min-w-0">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="pages-heading" class="text-lg font-semibold">3. Strony A4 <span class="text-sm font-normal text-bs-muted">{{ count($doc['pages']) }}</span></h2>
-          <x-bstorm.button :href="$pdfUrl" target="_blank" rel="noopener"><x-bstorm.icon name="download" />Zapisz PDF dla klienta</x-bstorm.button>
+          <x-bstorm.button :href="$pdfUrl" target="_blank" rel="noopener" data-bs-summary-pdf="{{ $pdfName }}"><x-bstorm.icon name="download" /><span data-bs-summary-pdf-label>Pobierz PDF dla klienta</span></x-bstorm.button>
         </div>
 
         <style>{!! $css !!}</style>

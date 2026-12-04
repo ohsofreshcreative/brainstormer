@@ -23,7 +23,7 @@ final class SummaryService
 	{
 		$s = get_option(self::key($projectId), []);
 
-		return (is_array($s) ? $s : []) + ['notes' => '', 'doc' => null, 'background' => '', 'cover' => '', 'run' => '', 'updated_at' => null, 'updated_by' => 0];
+		return (is_array($s) ? $s : []) + ['notes' => '', 'doc' => null, 'background' => '', 'cover' => '', 'colors' => [], 'run' => '', 'updated_at' => null, 'updated_by' => 0];
 	}
 
 	public static function generate(int $userId, array $project, string $notes, string $token): array
@@ -77,6 +77,25 @@ final class SummaryService
 			}
 		}
 
+		// Kolory czcionek osobno dla okładki i pozostałych stron (np. jasny tekst na ciemnym tle).
+		if (is_array($in['colors'] ?? null)) {
+			$colors = self::get((int) $project['id'])['colors'];
+
+			foreach (['cover', 'background'] as $slot) {
+				foreach (['text', 'heading'] as $part) {
+					if (isset($in['colors'][$slot][$part])) {
+						$colors[$slot][$part] = sanitize_hex_color((string) $in['colors'][$slot][$part]) ?: '';
+					}
+				}
+
+				if (! empty($in['colors'][$slot]['heading_same'])) {
+					$colors[$slot]['heading'] = '';
+				}
+			}
+
+			$fields['colors'] = $colors;
+		}
+
 		self::put((int) $project['id'], $userId, $fields);
 		Activity::log($userId, 'discovery.summary_saved', 'project', $project['uuid'], (int) $project['id'], ['pages' => count($doc['pages'])]);
 	}
@@ -98,8 +117,18 @@ final class SummaryService
 	{
 		$doc = $summary['doc'];
 		$e = fn ($s) => esc_html((string) $s);
-		$bg = fn (string $uuid) => $uuid !== '' ? ' style="background-image:url(\'' . esc_attr($img($uuid)) . '\')"' : '';
+		$style = function (string $uuid, string $slot) use ($img, $summary) {
+			$css = $uuid !== '' ? "background-image:url('" . $img($uuid) . "');" : '';
+
+			foreach (self::colors($summary, $slot) as $part => $hex) {
+				$css .= $hex !== '' ? '--bs-a4-' . $part . ':' . $hex . ';' : '';
+			}
+
+			return $css !== '' ? ' style="' . esc_attr($css) . '"' : '';
+		};
 		$cover = $summary['cover'] !== '' ? $summary['cover'] : $summary['background'];
+		// Okładka bez własnego tła wygląda jak pozostałe strony — także kolorami czcionek.
+		$coverSlot = $summary['cover'] !== '' ? 'cover' : 'background';
 		$out = '';
 
 		foreach ($doc['pages'] as $i => $page) {
@@ -107,7 +136,7 @@ final class SummaryService
 				continue;
 			}
 
-			$out .= '<section class="bs-slide bs-a4' . ($i === 0 ? ' bs-a4-first' : '') . '"' . $bg($i === 0 ? $cover : $summary['background']) . ' data-slide="' . ($i + 1) . '"><div class="bs-slide-body bs-a4-body">';
+			$out .= '<section class="bs-slide bs-a4' . ($i === 0 ? ' bs-a4-first' : '') . '"' . ($i === 0 ? $style($cover, $coverSlot) : $style($summary['background'], 'background')) . ' data-slide="' . ($i + 1) . '"><div class="bs-slide-body bs-a4-body">';
 
 			if ($i === 0) {
 				$out .= '<header class="bs-a4-head"><p class="bs-a4-kicker">' . $e($projectName) . '</p><h1>' . $e($doc['title']) . '</h1>'
@@ -124,12 +153,20 @@ final class SummaryService
 		return $out;
 	}
 
-	/** Samodzielny dokument dla renderera PDF (bez skryptów i zasobów sieciowych). */
+	/** @return array{text: string, heading: string} kolory HEX ('' = domyślny z arkusza A4) */
+	public static function colors(array $summary, string $slot): array
+	{
+		$colors = (array) ($summary['colors'][$slot] ?? []);
+
+		return ['text' => (string) ($colors['text'] ?? ''), 'heading' => (string) ($colors['heading'] ?? '')];
+	}
+
 	/**
-	 * Wersja do druku: PDF zapisuje przeglądarka użytkownika („Zapisz jako PDF”). Serwer nie uruchamia Chrome —
-	 * na hostingu współdzielonym limit pamięci wirtualnej procesu PHP nie pozwala go wystartować.
+	 * Samodzielny dokument stron A4. PDF powstaje w przeglądarce (JS na stronie podsumowania, $print = false)
+	 * albo przez „Zapisz jako PDF” w oknie drukowania (wejście bez JS) — serwer nie uruchamia Chrome, bo na
+	 * hostingu współdzielonym limit pamięci wirtualnej procesu PHP nie pozwala go wystartować.
 	 */
-	public static function printHtml(array $project, array $summary): string
+	public static function printHtml(array $project, array $summary, bool $print = true): string
 	{
 		$img = function (string $uuid) use ($project) {
 			$file = AssetService::file((int) $project['id'], $uuid);
@@ -146,9 +183,10 @@ final class SummaryService
 
 		return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>' . $title . '</title><style>' . ExportHtml::fontFaces()
 			. '@page{size:A4;margin:0}html,body{margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' . self::css() . $screen . '</style></head><body>'
-			. '<div class="bs-print-bar"><span>W oknie drukowania wybierz „Zapisz jako PDF”, marginesy: brak.</span><button type="button" onclick="window.print()">Zapisz PDF</button></div>'
+			. ($print ? '<div class="bs-print-bar"><span>W oknie drukowania wybierz „Zapisz jako PDF”, marginesy: brak.</span><button type="button" onclick="window.print()">Zapisz PDF</button></div>' : '')
 			. self::sheets($summary, (string) $project['name'], $img)
-			. '<script>addEventListener("load",function(){document.fonts.ready.then(function(){setTimeout(function(){window.print()},200)})})</script></body></html>';
+			. ($print ? '<script>addEventListener("load",function(){document.fonts.ready.then(function(){setTimeout(function(){window.print()},200)})})</script>' : '')
+			. '</body></html>';
 	}
 
 	public static function css(): string

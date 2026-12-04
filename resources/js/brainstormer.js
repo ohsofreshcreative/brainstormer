@@ -466,3 +466,4 @@ initExportPoll()
 initProgressRefresh()
 
 if (document.querySelector('[data-bs-editor]')) import('./bstorm-editor.js')
+if (document.querySelector('[data-bs-summary-pdf]')) import('./bstorm-summary-pdf.js')

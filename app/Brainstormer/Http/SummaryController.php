@@ -53,6 +53,7 @@ final class SummaryController
 			'backgrounds' => AssetService::library($pid),
 			'assetUrl' => fn ($uuid) => ProjectsController::projectUrl($project, 'zasoby/' . $uuid),
 			'pdfUrl' => ProjectsController::projectUrl($project, 'discovery/podsumowanie/pdf'),
+			'pdfName' => sanitize_file_name('podsumowanie-warsztatu-' . $project['name'] . '.pdf'),
 			'css' => SummaryService::css(),
 			'requestToken' => wp_generate_uuid4(),
 			'formErrors' => $errors,
@@ -80,7 +81,8 @@ final class SummaryController
 		header('Content-Type: text/html; charset=utf-8');
 		header('Cache-Control: private, no-store');
 		header('X-Content-Type-Options: nosniff');
-		echo SummaryService::printHtml($project, $summary);
+		// ?tryb=pdf — czysty dokument dla generatora PDF w przeglądarce (bez paska i automatycznego drukowania).
+		echo SummaryService::printHtml($project, $summary, ($_GET['tryb'] ?? '') !== 'pdf');
 		exit;
 	}
 

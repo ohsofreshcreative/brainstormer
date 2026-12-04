@@ -21,6 +21,10 @@
     "file": "assets/preload-helper-DgDWfsje.js",
     "name": "preload-helper"
   },
+  "_rolldown-runtime-XKyaHtl9.js": {
+    "file": "assets/rolldown-runtime-XKyaHtl9.js",
+    "name": "rolldown-runtime"
+  },
   "_swiper-HzbfsHSZ.css": {
     "file": "assets/swiper-HzbfsHSZ.css",
     "src": "_swiper-HzbfsHSZ.css"
@@ -36,8 +40,48 @@
     "file": "assets/editor.deps-DxpY22xl.json",
     "src": "editor.deps.json"
   },
+  "node_modules/canvg/lib/index.es.js": {
+    "file": "assets/index.es-DT8D025C.js",
+    "name": "index.es",
+    "src": "node_modules/canvg/lib/index.es.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-XKyaHtl9.js",
+      "node_modules/jspdf/dist/jspdf.es.min.js"
+    ]
+  },
+  "node_modules/dompurify/dist/purify.es.mjs": {
+    "file": "assets/purify.es-B_dfWLHp.js",
+    "name": "purify.es",
+    "src": "node_modules/dompurify/dist/purify.es.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/html2canvas/dist/html2canvas.js": {
+    "file": "assets/html2canvas-Bw0OShmD.js",
+    "name": "html2canvas",
+    "src": "node_modules/html2canvas/dist/html2canvas.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-XKyaHtl9.js"
+    ]
+  },
+  "node_modules/jspdf/dist/jspdf.es.min.js": {
+    "file": "assets/jspdf.es.min-Cm2UhMQL.js",
+    "name": "jspdf.es.min",
+    "src": "node_modules/jspdf/dist/jspdf.es.min.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_preload-helper-DgDWfsje.js"
+    ],
+    "dynamicImports": [
+      "node_modules/html2canvas/dist/html2canvas.js",
+      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/canvg/lib/index.es.js"
+    ]
+  },
   "resources/css/app.css": {
-    "file": "assets/app-FqIT9604.css",
+    "file": "assets/app-BIxC3G7I.css",
     "name": "app",
     "names": [
       "app.css"
@@ -53,7 +97,7 @@
     ]
   },
   "resources/css/brainstormer.css": {
-    "file": "assets/brainstormer-UysZ8jux.css",
+    "file": "assets/brainstormer-YqI6Uf0x.css",
     "name": "brainstormer",
     "names": [
       "brainstormer.css"
@@ -73,7 +117,7 @@
     ]
   },
   "resources/css/editor.css": {
-    "file": "assets/editor-Dez_yx91.css",
+    "file": "assets/editor-BYJiaWtE.css",
     "name": "editor",
     "names": [
       "editor.css"
@@ -145,11 +189,12 @@
     "src": "resources/images/pointer.svg"
   },
   "resources/js/app.js": {
-    "file": "assets/app-Cf9JA9w8.js",
+    "file": "assets/app-BFOwV_Yg.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
+      "_rolldown-runtime-XKyaHtl9.js",
       "_preload-helper-DgDWfsje.js"
     ],
     "dynamicImports": [
@@ -221,7 +266,7 @@
     ]
   },
   "resources/js/brainstormer.js": {
-    "file": "assets/brainstormer-Bt4rctPU.js",
+    "file": "assets/brainstormer-Cq86F_WX.js",
     "name": "brainstormer",
     "src": "resources/js/brainstormer.js",
     "isEntry": true,
@@ -229,7 +274,8 @@
       "_preload-helper-DgDWfsje.js"
     ],
     "dynamicImports": [
-      "resources/js/bstorm-editor.js"
+      "resources/js/bstorm-editor.js",
+      "resources/js/bstorm-summary-pdf.js"
     ]
   },
   "resources/js/bstorm-editor.js": {
@@ -237,6 +283,20 @@
     "name": "bstorm-editor",
     "src": "resources/js/bstorm-editor.js",
     "isDynamicEntry": true
+  },
+  "resources/js/bstorm-summary-pdf.js": {
+    "file": "assets/bstorm-summary-pdf-4VjC2Vzs.js",
+    "name": "bstorm-summary-pdf",
+    "src": "resources/js/bstorm-summary-pdf.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-XKyaHtl9.js",
+      "_preload-helper-DgDWfsje.js"
+    ],
+    "dynamicImports": [
+      "node_modules/html2canvas/dist/html2canvas.js",
+      "node_modules/jspdf/dist/jspdf.es.min.js"
+    ]
   },
   "resources/js/editor.js": {
     "file": "assets/editor-Dog8jmWw.js",

@@ -81,7 +81,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-Bj_HnGAG.css",
+    "file": "assets/app-CTwv1Ypi.css",
     "name": "app",
     "names": [
       "app.css"
@@ -97,7 +97,7 @@
     ]
   },
   "resources/css/brainstormer.css": {
-    "file": "assets/brainstormer-HamiQvkd.css",
+    "file": "assets/brainstormer-4txMkQEc.css",
     "name": "brainstormer",
     "names": [
       "brainstormer.css"
@@ -117,7 +117,7 @@
     ]
   },
   "resources/css/editor.css": {
-    "file": "assets/editor-CCLSPZY3.css",
+    "file": "assets/editor-jUst6O71.css",
     "name": "editor",
     "names": [
       "editor.css"
@@ -266,7 +266,7 @@
     ]
   },
   "resources/js/brainstormer.js": {
-    "file": "assets/brainstormer-Cq86F_WX.js",
+    "file": "assets/brainstormer-CTUHB19x.js",
     "name": "brainstormer",
     "src": "resources/js/brainstormer.js",
     "isEntry": true,
@@ -275,13 +275,20 @@
     ],
     "dynamicImports": [
       "resources/js/bstorm-editor.js",
-      "resources/js/bstorm-summary-pdf.js"
+      "resources/js/bstorm-summary-pdf.js",
+      "resources/js/bstorm-rte.js"
     ]
   },
   "resources/js/bstorm-editor.js": {
     "file": "assets/bstorm-editor-JueE-7ym.js",
     "name": "bstorm-editor",
     "src": "resources/js/bstorm-editor.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/bstorm-rte.js": {
+    "file": "assets/bstorm-rte-uNm5SM5F.js",
+    "name": "bstorm-rte",
+    "src": "resources/js/bstorm-rte.js",
     "isDynamicEntry": true
   },
   "resources/js/bstorm-summary-pdf.js": {

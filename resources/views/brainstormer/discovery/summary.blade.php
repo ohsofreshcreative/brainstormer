@@ -145,8 +145,8 @@
                   @foreach ($page['sections'] as $s => $section)
                     <div class="flex flex-col gap-2 border-t border-bs-border pt-3">
                       <x-bstorm.field id="h-{{ $p }}-{{ $s }}" name="pages[{{ $p }}][sections][{{ $s }}][heading]" label="Nagłówek" maxlength="120" :value="$section['heading']" />
-                      <x-bstorm.field id="b-{{ $p }}-{{ $s }}" name="pages[{{ $p }}][sections][{{ $s }}][body]" label="Treść" type="textarea" rows="6" maxlength="2400"
-                        hint="Akapity oddziel pustą linią, punkty zaczynaj od „- ”.">{{ $section['body'] }}</x-bstorm.field>
+                      <x-bstorm.field id="b-{{ $p }}-{{ $s }}" name="pages[{{ $p }}][sections][{{ $s }}][body]" label="Treść" type="textarea" rows="6" data-bs-rte
+                        hint="Enter — nowy akapit, Shift+Enter — nowa linia. Skróty: „- ” lista, „1. ” lista numerowana, „### ” nagłówek, „---” linia.">{{ \App\Brainstormer\Discovery\SummaryService::html($section['body']) }}</x-bstorm.field>
                       <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="pages[{{ $p }}][sections][{{ $s }}][delete]" value="1" class="size-5"> Usuń sekcję</label>
                     </div>
                   @endforeach

@@ -18,6 +18,10 @@ final class SummaryService
 	public const NOTES_MAX = 60_000;
 	public const PAGES_MAX = 12;
 	public const SECTIONS_MAX = 4;
+	public const BODY_MAX = 10_000;
+
+	/** Znaczniki dozwolone w treści sekcji (to, co daje edytor WYSIWYG). */
+	private const TAGS = ['p' => [], 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [], 'ul' => [], 'ol' => [], 'li' => [], 'h3' => [], 'h4' => [], 'hr' => []];
 
 	public static function get(int $projectId): array
 	{
@@ -159,7 +163,7 @@ final class SummaryService
 			$out .= '<section class="bs-slide bs-a4"' . $style('background') . ' data-slide="' . ($i + 1) . '"><div class="bs-slide-body bs-a4-body">';
 
 			foreach ($page['sections'] as $section) {
-				$out .= '<div class="bs-a4-section">' . ($section['heading'] !== '' ? '<h2>' . $e($section['heading']) . '</h2>' : '') . self::body($section['body']) . '</div>';
+				$out .= '<div class="bs-a4-section">' . ($section['heading'] !== '' ? '<h2>' . $e($section['heading']) . '</h2>' : '') . self::html($section['body']) . '</div>';
 			}
 
 			$out .= '</div><footer class="bs-a4-foot"><span>' . $e($doc['title']) . '</span><span>' . ($i + 1) . ' / ' . count($doc['pages']) . '</span></footer></section>';
@@ -227,19 +231,67 @@ final class SummaryService
 		return (string) file_get_contents(get_theme_file_path('resources/css/bstorm-a4.css'));
 	}
 
-	private static function body(string $text): string
+	/**
+	 * Treść sekcji jako bezpieczny HTML. Edytor WYSIWYG wysyła HTML (czyszczony do listy dozwolonych znaczników);
+	 * wynik AI i starsze dokumenty to zwykły tekst — zamieniany na akapity i listy.
+	 */
+	public static function html(string $body): string
+	{
+		if (! preg_match('/<(p|ul|ol|li|h[1-6]|hr|br|strong|b|em|i|u|s)[\s>\/]/i', $body)) {
+			return self::fromText($body);
+		}
+
+		$html = wp_kses($body, self::TAGS);
+
+		if (mb_strlen($html) > self::BODY_MAX) {
+			$html = wp_kses(force_balance_tags(mb_substr($html, 0, self::BODY_MAX)), self::TAGS);
+		}
+
+		return trim($html);
+	}
+
+	/** Zwykły tekst → HTML: linie „- ”/„• ” to lista punktowana, „1. ” numerowana, pusta linia kończy akapit. */
+	private static function fromText(string $text): string
 	{
 		$html = '';
-
-		foreach (preg_split('/\n{2,}/u', trim($text)) ?: [] as $block) {
-			$lines = array_values(array_filter(array_map('trim', explode("\n", $block)), fn ($l) => $l !== ''));
-
-			if ($lines && count(array_filter($lines, fn ($l) => str_starts_with($l, '- '))) === count($lines)) {
-				$html .= '<ul>' . implode('', array_map(fn ($l) => '<li>' . esc_html(substr($l, 2)) . '</li>', $lines)) . '</ul>';
-			} elseif ($lines) {
-				$html .= '<p>' . implode('<br>', array_map('esc_html', $lines)) . '</p>';
+		$block = null;
+		$items = [];
+		$flush = function () use (&$html, &$block, &$items) {
+			if ($items) {
+				$html .= $block === 'p'
+					? '<p>' . implode('<br>', $items) . '</p>'
+					: '<' . $block . '>' . implode('', array_map(fn ($i) => '<li>' . $i . '</li>', $items)) . '</' . $block . '>';
 			}
+
+			$block = null;
+			$items = [];
+		};
+
+		foreach (explode("\n", str_replace("\r", '', trim(mb_substr($text, 0, self::BODY_MAX)))) as $line) {
+			$line = trim($line);
+
+			if ($line === '') {
+				$flush();
+				continue;
+			}
+
+			if (preg_match('/^[-•*]\s+(.*)$/u', $line, $m)) {
+				[$type, $line] = ['ul', $m[1]];
+			} elseif (preg_match('/^\d+[.)]\s+(.*)$/u', $line, $m)) {
+				[$type, $line] = ['ol', $m[1]];
+			} else {
+				$type = 'p';
+			}
+
+			if ($type !== $block) {
+				$flush();
+				$block = $type;
+			}
+
+			$items[] = esc_html($line);
 		}
+
+		$flush();
 
 		return $html;
 	}
@@ -253,9 +305,14 @@ final class SummaryService
 			$sections = [];
 
 			foreach (array_slice((array) ($page['sections'] ?? []), 0, self::SECTIONS_MAX) as $s) {
-				$section = ['heading' => $t($s['heading'] ?? '', 120), 'body' => $t($s['body'] ?? '', 2400)];
+				$section = ['heading' => $t($s['heading'] ?? '', 120), 'body' => self::html((string) ($s['body'] ?? ''))];
+				$empty = trim(wp_strip_all_tags($section['body'])) === '' && ! str_contains($section['body'], '<hr');
 
-				if (! empty($s['delete']) || ($section['heading'] === '' && $section['body'] === '')) {
+				if ($empty) {
+					$section['body'] = '';
+				}
+
+				if (! empty($s['delete']) || ($section['heading'] === '' && $empty)) {
 					continue;
 				}
 

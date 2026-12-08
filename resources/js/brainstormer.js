@@ -467,3 +467,4 @@ initProgressRefresh()
 
 if (document.querySelector('[data-bs-editor]')) import('./bstorm-editor.js')
 if (document.querySelector('[data-bs-summary-pdf]')) import('./bstorm-summary-pdf.js')
+if (document.querySelector('textarea[data-bs-rte]')) import('./bstorm-rte.js')

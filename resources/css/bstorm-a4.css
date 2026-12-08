@@ -30,8 +30,10 @@
 .bs-a4 ul, .bs-a4 ol { margin: 0 0 2.5mm; padding: 0; list-style: none; }
 .bs-a4 li { position: relative; margin-bottom: 1.5mm; padding-left: 6mm; }
 .bs-a4 li > p { margin: 0; }
-/* Własne punktory i numery zamiast systemowych — renderują się tak samo w podglądzie i w PDF z przeglądarki. */
-.bs-a4 ul > li::before { content: ''; position: absolute; left: 1mm; top: .55em; width: 2mm; height: 2mm; border-radius: 50%; background: var(--bs-a4-heading, currentColor); }
+/* Własne punktory i numery zamiast systemowych. Punktor to znak w linii tekstu (wspólna linia bazowa), a nie
+   pozycjonowane kółko — html2canvas rysuje tekst nieco niżej niż przeglądarka i kółko wypadało za wysoko. */
+.bs-a4 ul > li > p:first-child { display: inline; }
+.bs-a4 ul > li::before { content: '•'; display: inline-block; box-sizing: border-box; width: 6mm; margin-left: -6mm; padding-left: .6mm; font-size: 1.4em; line-height: .8; font-weight: 700; color: var(--bs-a4-heading, currentColor); }
 .bs-a4 ol { counter-reset: bs-a4-ol; }
 .bs-a4 ol > li { counter-increment: bs-a4-ol; padding-left: 7mm; }
 .bs-a4 ol > li::before { content: counter(bs-a4-ol) '.'; position: absolute; left: 0; font-weight: 700; color: var(--bs-a4-heading, inherit); }

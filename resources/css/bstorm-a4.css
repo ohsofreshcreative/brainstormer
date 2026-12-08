@@ -32,7 +32,9 @@
 .bs-a4 li > p { margin: 0; }
 /* Własne punktory i numery zamiast systemowych. Punktor to znak w linii tekstu (wspólna linia bazowa), a nie
    pozycjonowane kółko — html2canvas rysuje tekst nieco niżej niż przeglądarka i kółko wypadało za wysoko. */
-.bs-a4 ul > li > p:first-child { display: inline; }
+/* :first-of-type, nie :first-child — html2canvas wstawia ::before jako prawdziwy element na początek <li>. */
+.bs-a4 ul > li > p:first-of-type { display: inline; }
+.bs-a4 li > ul, .bs-a4 li > ol { margin: 1.5mm 0 0; }
 .bs-a4 ul > li::before { content: '•'; display: inline-block; position: relative; top: -.4mm; box-sizing: border-box; width: 6mm; margin-left: -6mm; padding-left: .6mm; font-size: 1.4em; line-height: .8; font-weight: 700; color: var(--bs-a4-heading, currentColor); }
 .bs-a4 ol { counter-reset: bs-a4-ol; }
 .bs-a4 ol > li { counter-increment: bs-a4-ol; padding-left: 7mm; }
